@@ -768,7 +768,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v57';
+const APP_VERSION = 'v58';
 const API_URL = 'https://script.google.com/macros/s/AKfycbwHUjR5diBsaR-WgS7uByeIVrMMuYZatgERgAfs3fZ-6Jdqp1DYhAdyC1XFXidRSqBeWQ/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -1022,10 +1022,13 @@ function withUs(since) { // «2 месяца 5 дней», «1 год 3 меся
 }
 function paintHello() {
   const h = $('hello');
-  if (!me?.card || me.cashier) return;
-  const c = me.card, ok = c.phoneVerified && !c.blocked, since = Number(c.since) || 0, w = since ? withUs(since) : null;
-  h.innerHTML = `<span class="vname">${esc(c.name || 'Гость')}</span>` + (ok ? `<button class="vbadge" id="vBadge" aria-label="Что значит галочка">${BADGE}</button>` : '')
-    + (ok && since ? `<div class="since">Фанат Seven Times · ${w ? 'с нами ' + w : 'с нами с сегодняшнего дня'}</div>` : '');
+  if (!me?.card && !me?.cashier) return;
+  // галочка — у каждого, кто подтвердил номер: гости, кассиры, сотрудники, админы
+  const c = me.card || {}, k = me.cashier, ok = !!c.phoneVerified && !c.blocked, since = Number(c.since) || 0, w = since ? withUs(since) : null;
+  const br = k ? ($('kBranch')?.textContent || k.branch || '') : ''; // точку кассира могла уточнить геолокация — не теряем
+  h.innerHTML = `<span class="vname">${esc((k ? k.name : c.name) || 'Гость')}</span>` + (ok ? `<button class="vbadge" id="vBadge" aria-label="Что значит галочка">${BADGE}</button>` : '')
+    + (k ? `<div class="muted" id="kBranch" style="font-size:15px;font-weight:400;letter-spacing:0">${esc(br)}</div>` : '')
+    + (ok && since && !k ? `<div class="since">Фанат Seven Times · ${w ? 'с нами ' + w : 'с нами с сегодняшнего дня'}</div>` : '');
 }
 function paintDay() {
   $('today').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1033,7 +1036,7 @@ function paintDay() {
 }
 function openBadge() {
   const c = me?.card || {}, since = Number(c.since) || 0, w = since ? withUs(since) : null;
-  $('vName').textContent = c.name || 'Гость';
+  $('vName').textContent = (me?.cashier ? me.cashier.name : c.name) || 'Гость';
   $('vSinceRow').classList.toggle('hidden', !since);
   if (since) { $('vSince').textContent = w ? 'С нами ' + w : 'С нами с сегодняшнего дня';
     $('vSinceSub').textContent = 'с ' + uralDate(since).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
@@ -1885,8 +1888,7 @@ function readMe() {
 let painted = false;
 function renderMe() {
   $('loader').classList.add('hidden'); $('failBox').classList.add('hidden');
-  if (me.cashier) $('hello').textContent = me.cashier.name; else paintHello();
-  if (me.cashier) $('hello').insertAdjacentHTML('beforeend', `<div class="muted" id="kBranch" style="font-size:15px;font-weight:400;letter-spacing:0">${esc(me.cashier.branch)}</div>`);
+  paintHello();
   if (me.adminNeedsPhone) $('phoneText').textContent = 'Подтвердите номер — откроются карта, QR и рабочие вкладки (касса, админка). Без номера они не работают.';
   renderCard(me.card);
   if (!painted) { enter($('guest')); painted = true; }
