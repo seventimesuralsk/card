@@ -90,6 +90,8 @@
   .vpage .back { display: block; text-align: left; margin-bottom: 26px; }
   .vbig { width: 112px; height: 112px; margin: 14px auto 22px; filter: drop-shadow(0 10px 30px rgba(69,165,245,.45)); }
   .vbig svg { width: 100%; height: 100%; display: block; }
+  .vpage.gold .vbig { filter: drop-shadow(0 10px 30px rgba(245,190,60,.5)); }
+  .vbadge.gold svg { filter: drop-shadow(0 0 6px rgba(245,190,60,.55)); }
   .vpage h2 { font-size: 28px; font-weight: 700; letter-spacing: -.025em; margin: 0 0 12px; }
   .vpage .lead { color: var(--text-2); font-size: 16px; line-height: 1.5; margin: 0 4px; }
   .vfacts { margin: 24px 0 8px; text-align: left; }
@@ -753,11 +755,11 @@
 <div class="vpage hidden" id="vPage" role="dialog" aria-modal="true" aria-labelledby="vTitle">
   <div class="in">
     <button class="back" id="vBack">Карта</button>
-    <div class="vbig"><svg viewBox='0 0 100 100' aria-hidden='true'><polygon points='50.0,0.0 60.6,10.4 75.0,6.7 79.0,21.0 93.3,25.0 89.6,39.4 100.0,50.0 89.6,60.6 93.3,75.0 79.0,79.0 75.0,93.3 60.6,89.6 50.0,100.0 39.4,89.6 25.0,93.3 21.0,79.0 6.7,75.0 10.4,60.6 0.0,50.0 10.4,39.4 6.7,25.0 21.0,21.0 25.0,6.7 39.4,10.4' fill='#45a5f5'/><path d='M31 51l13 13 26-26' fill='none' stroke='#fff' stroke-width='8.5' stroke-linecap='square'/></svg></div>
+    <div class="vbig" id="vBig"><svg viewBox='0 0 100 100' aria-hidden='true'><polygon points='50.0,0.0 60.6,10.4 75.0,6.7 79.0,21.0 93.3,25.0 89.6,39.4 100.0,50.0 89.6,60.6 93.3,75.0 79.0,79.0 75.0,93.3 60.6,89.6 50.0,100.0 39.4,89.6 25.0,93.3 21.0,79.0 6.7,75.0 10.4,60.6 0.0,50.0 10.4,39.4 6.7,25.0 21.0,21.0 25.0,6.7 39.4,10.4' fill='#45a5f5'/><path d='M31 51l13 13 26-26' fill='none' stroke='#fff' stroke-width='8.5' stroke-linecap='square'/></svg></div>
     <h2 id="vTitle">Верифицированный аккаунт</h2>
-    <p class="lead">Номер телефона подтверждён, карта именная. Этот аккаунт Seven Times принадлежит только вам.</p>
+    <p class="lead" id="vLead">Номер телефона подтверждён, карта именная. Этот аккаунт Seven Times принадлежит только вам.</p>
     <div class="card vfacts">
-      <div class="li"><span class="grow"><b id="vName"></b><span class="sub">Гость Seven Times</span></span></div>
+      <div class="li"><span class="grow"><b id="vName"></b><span class="sub" id="vRole">Гость Seven Times</span></span></div>
       <div class="li" id="vBdayRow"><span class="grow"><b id="vBday"></b><span class="sub">День рождения</span></span></div>
       <div class="li" id="vSinceRow"><span class="grow"><b id="vSince"></b><span class="sub" id="vSinceSub"></span></span></div>
     </div>
@@ -798,7 +800,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v68';
+const APP_VERSION = 'v69';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzJOnwArea3b7FseREPNYSBw24AzMCAMYORExj0xEDzX8GouvIoHD6jql5Or6HwFAFG8Q/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -1047,6 +1049,7 @@ function paintStatus(s) {
 paintStatus((() => { try { return localStorage.getItem('card_status'); } catch { return ''; } })() || 'classic');
 // Шапка гостя: имя и синяя галочка (у каждого с подтверждённым номером), под ним — «Фанат Seven Times · с нами …».
 // Что значит галочка — только на её отдельной странице (нажать на галочку)
+const BADGE_GOLD = "<svg viewBox='0 0 100 100' aria-hidden='true'><defs><linearGradient id='vgold' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffe9a3'/><stop offset='.45' stop-color='#f5c542'/><stop offset='1' stop-color='#c98a12'/></linearGradient></defs><polygon points='50.0,0.0 60.6,10.4 75.0,6.7 79.0,21.0 93.3,25.0 89.6,39.4 100.0,50.0 89.6,60.6 93.3,75.0 79.0,79.0 75.0,93.3 60.6,89.6 50.0,100.0 39.4,89.6 25.0,93.3 21.0,79.0 6.7,75.0 10.4,60.6 0.0,50.0 10.4,39.4 6.7,25.0 21.0,21.0 25.0,6.7 39.4,10.4' fill='url(#vgold)'/><path d='M31 51l13 13 26-26' fill='none' stroke='#fff' stroke-width='8.5' stroke-linecap='square'/></svg>"; // золотая — VIP: свои (Owner, Team — кассиры и сотрудники, Black — постоянные и знакомые) и админы
 const BADGE = "<svg viewBox='0 0 100 100' aria-hidden='true'><polygon points='50.0,0.0 60.6,10.4 75.0,6.7 79.0,21.0 93.3,25.0 89.6,39.4 100.0,50.0 89.6,60.6 93.3,75.0 79.0,79.0 75.0,93.3 60.6,89.6 50.0,100.0 39.4,89.6 25.0,93.3 21.0,79.0 6.7,75.0 10.4,60.6 0.0,50.0 10.4,39.4 6.7,25.0 21.0,21.0 25.0,6.7 39.4,10.4' fill='#45a5f5'/><path d='M31 51l13 13 26-26' fill='none' stroke='#fff' stroke-width='8.5' stroke-linecap='square'/></svg>";
 const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
 const uralDate = (ts) => new Date(ts + 5 * 3600e3); // календарь по Уральску
@@ -1073,13 +1076,14 @@ function bdayGate() {
   if (need) try { tg?.BackButton?.hide(); } catch {}
   return need;
 }
+const isVip = () => !!(me && (me.cashier || me.admin || ['owner', 'team', 'black'].includes(me.card?.status)));
 function paintHello() {
   const h = $('hello');
   if (!me?.card && !me?.cashier) return;
   // галочка — у каждого, кто подтвердил номер: гости, кассиры, сотрудники, админы
   const c = me.card || {}, k = me.cashier, ok = !!c.phoneVerified && !c.blocked, since = Number(c.since) || 0, w = since ? withUs(since) : null;
   const br = k ? ($('kBranch')?.textContent || k.branch || '') : ''; // точку кассира могла уточнить геолокация — не теряем
-  h.innerHTML = `<span class="vname">${esc((k ? k.name : c.name) || 'Гость')}</span>` + (ok ? `<button class="vbadge" id="vBadge" aria-label="Верифицированный аккаунт">${BADGE}</button>` : '')
+  h.innerHTML = `<span class="vname">${esc((k ? k.name : c.name) || 'Гость')}</span>` + (ok ? `<button class="vbadge${isVip() ? ' gold' : ''}" id="vBadge" aria-label="${isVip() ? 'VIP — верифицированный аккаунт' : 'Верифицированный аккаунт'}">${isVip() ? BADGE_GOLD : BADGE}</button>` : '')
     + (k ? `<div class="muted" id="kBranch" style="font-size:15px;font-weight:400;letter-spacing:0">${esc(br)}</div>` : '')
     + (ok && since && !k ? `<div class="since">Фанат Seven Times · ${w ? 'с нами ' + w : 'с нами с сегодняшнего дня'}</div>` : '')
     + (bdayText(c.bday) ? `<div class="since">🎂 ${bdayText(c.bday)}</div>` : '');
@@ -1102,6 +1106,12 @@ function paintDay() {
   paintHello(); // стаж «с нами …» растёт сам, даже если карта висит открытой
 }
 function openBadge() {
+  const vip = isVip(), st = me?.card?.status;
+  $('vBig').innerHTML = vip ? BADGE_GOLD : BADGE; $('vPage').classList.toggle('gold', vip);
+  $('vTitle').textContent = vip ? 'VIP · Верифицированный аккаунт' : 'Верифицированный аккаунт';
+  $('vLead').textContent = vip ? 'Золотая отметка — только у своих: постоянных гостей, друзей и команды Seven Times. Номер подтверждён, карта именная.'
+    : 'Номер телефона подтверждён, карта именная. Этот аккаунт Seven Times принадлежит только вам.';
+  $('vRole').textContent = st === 'owner' ? 'Основатель Seven Times' : me?.cashier || st === 'team' ? 'Команда Seven Times' : vip ? 'VIP-гость Seven Times' : 'Гость Seven Times';
   const c = me?.card || {}, since = Number(c.since) || 0, w = since ? withUs(since) : null;
   $('vName').textContent = (me?.cashier ? me.cashier.name : c.name) || 'Гость';
   $('vSinceRow').classList.toggle('hidden', !since);
