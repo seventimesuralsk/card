@@ -38,6 +38,14 @@
     --wallet-1: #2c2c2e; --wallet-2: #48484a;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* ── зима (25 ноября — 28 февраля): снег за карточками, ледяное свечение, снежная шапка на карте ── */
+  html.winter { min-height: 100%; background: radial-gradient(900px 460px at 50% -170px, rgba(120,175,240,.26), transparent 72%) no-repeat, var(--bg); }
+  html.winter[data-theme="dark"] { background: radial-gradient(900px 460px at 50% -170px, rgba(70,125,215,.30), transparent 72%) no-repeat, var(--bg); }
+  html.winter body { background: transparent; }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; } /* за карточками — читать не мешает */
+  .wallet .snowcap { display: none; position: absolute; left: 0; right: 0; top: 0; height: 22px; pointer-events: none; z-index: 3;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22' viewBox='0 0 120 22'%3E%3Cpath d='M0 0H120V12C112 12 110 17 104 17C97 17 96 11 88 11C80 11 79 18 70 18C62 18 61 12 54 12C47 12 45 16 38 16C30 16 29 10 21 10C13 10 10 15 5 15C2 15 1 12 0 12Z' fill='%23ffffff'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 22px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.22)); opacity: .96; }
+  html.winter .wallet .snowcap { display: block; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
   body { background-image: radial-gradient(900px 380px at 50% -160px, color-mix(in srgb, var(--text) 6%, transparent), transparent 70%); background-repeat: no-repeat; min-height: 100vh; }
   body { font: 400 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: -.01em; }
@@ -256,7 +264,6 @@
   .vrow { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; font-size: 15px; border-top: 1px solid var(--sep); }
   .vrow:first-child { border-top: 0; padding-top: 2px; }
   .vrow span:last-child { color: var(--text-2); text-align: right; }
-  .vrow.ref span { color: var(--text-3); font-size: 14px; }
 
   /* ── списки как в Настройках iOS ── */
   .list { background: var(--surface); border-radius: var(--r); overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow); }
@@ -523,103 +530,6 @@
   .cn-crown { top: 50%; z-index: 4; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-  /* ── подарок к завтраку: минимализм ── */
-  .gift { padding: 18px 18px 16px; color: #fff; background: linear-gradient(160deg, #3d9bff 0%, var(--sysblue) 48%, #0058d0 100%); box-shadow: 0 16px 36px -18px rgba(0,122,255,.75); } /* системный синий Apple */
-  .gift .gk { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.78); }
-  .gift .gpz { margin-top: 10px; padding: 14px 14px 14px 16px; border-radius: 18px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.15); }
-  .gift .gpz .pe { font-size: 34px; line-height: 1; flex: none; }
-  .gift .gpz .pt { flex: 1; min-width: 0; }
-  .gift .gpz .pt b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
-  .gift .gpz .pt span { display: block; margin-top: 2px; font-size: 13px; color: rgba(255,255,255,.8); }
-  .gift .cd { flex: none; text-align: right; }
-  .gift .gx { filter: grayscale(1); opacity: .55; }
-  .gift .gtest { margin-top: 8px; text-align: center; font-size: 12.5px; color: rgba(255,255,255,.75); }
-  .gift .gtest b { font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; }
-  .gift .cd i { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.72); }
-  .gift .cd b { display: block; margin-top: 1px; font-size: 21px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: #fff; }
-  .gift .cd.ok b { font-size: 15px; color: #fff; }
-  .gift .cd b.sm { font-size: 15px; }
-  .gift .cd.off b { font-size: 15px; color: rgba(255,255,255,.6); }
-  .gift .gbtn { margin-top: 12px; position: relative; overflow: hidden; background: #fff; color: #007aff; box-shadow: 0 6px 16px -8px rgba(0,0,0,.35); }
-  .gift .gbtn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(0,122,255,.16), transparent); transform: skewX(-18deg); animation: gshine 2.8s var(--ease) infinite; }
-  @keyframes gshine { 0% { left: -60%; } 55%, 100% { left: 130%; } }
-  .gift .gpl { margin-top: 14px; display: grid; gap: 8px; font-size: 14px; }
-  .gift .gpl div { display: flex; align-items: center; gap: 9px; }
-  .gift .gpl .ic { width: 18px; height: 18px; flex: none; }
-  .gift .gpl .ic circle { fill: #fff; } .gift .gpl .ic path { stroke: #fff; }
-  .gift .gpl em { font-style: normal; color: rgba(255,255,255,.75); }
-  .gift .gpl .n { color: rgba(255,255,255,.6); }
-  .gift .gpl .n .ic { opacity: .75; }
-  .gift .gft { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.24); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; font-size: 13px; color: rgba(255,255,255,.82); }
-  .gift .gft b { color: #fff; font-weight: 600; }
-  .gift .gref { display: block; margin: 10px auto 0; padding: 4px 10px; border: 0; background: none; color: rgba(255,255,255,.72); font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
-  .gift .gref:disabled { opacity: .6; }
-  .gift .gmenu { margin-top: 8px; padding: 9px 12px; border-radius: 14px; background: rgba(255,255,255,.12); font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.92); }
-  .gift .gmenu b { color: #fff; font-weight: 600; }
-  .kres .kgh { font-size: 26px; letter-spacing: -.02em; line-height: 1.15; margin: 12px 0 6px; }
-  /* «ВЫДАЙ ПОДАРОК» — компактно: заметно, но вместе с подсказкой влезает в экран */
-  .kres.give { display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-align: left; background: var(--sysblue, #007AFF); color: #fff; } /* системный синий, как в Apple */
-  .kres.give .ge { font-size: 30px; line-height: 1; flex: none; }
-  .kres.give .kgv { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; opacity: .85; }
-  .kres.give .kgh { margin: 1px 0 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: #fff; }
-  .kres.give .gw { margin-top: 2px; font-size: 13px; opacity: .8; }
-  .kres.give .gm { margin-top: 3px; font-size: 15px; font-weight: 600; } /* главный приз: какие завтраки за 999 ₸ */
-  .gift .glink { padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  .grules .gr-h { text-align: center; font-size: 19px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 0; }
-  .grules .gr-s { text-align: center; font-size: 13px; color: var(--text-2); margin: 2px 0 12px; }
-  .grules ol { margin: 0; padding: 0 2px 0 18px; font-size: 13px; line-height: 1.42; color: var(--text-2); }
-  .grules li + li { margin-top: 6px; }
-  .grules li b { color: var(--text); font-weight: 600; }
-  .grules { max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; } /* условия + частые вопросы — прокручиваются */
-  .grules .gr-fh { margin: 14px 0 4px; font-size: 13px; font-weight: 700; color: var(--text); }
-  .gr-faq details { border-top: 1px solid var(--sep); }
-  .gr-faq details:last-child { border-bottom: 1px solid var(--sep); }
-  .gr-faq summary { list-style: none; cursor: pointer; padding: 10px 22px 10px 0; position: relative; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
-  .gr-faq summary::-webkit-details-marker { display: none; }
-  .gr-faq summary::after { content: "+"; position: absolute; right: 2px; top: 8px; font-size: 18px; font-weight: 400; color: var(--sysblue); }
-  .gr-faq details[open] summary::after { content: "−"; }
-  .gr-faq p { margin: -2px 0 10px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
-  .grules .gr-ok { position: sticky; bottom: 0; box-shadow: 0 -12px 18px var(--surface), 0 34px 0 30px var(--surface); } /* «Я ознакомлен» всегда под рукой */
-  .kguide { max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; } /* нұсқаулық кассирге — длинная, прокручивается */
-  .kguide ul { margin: 0; padding: 0 2px 0 18px; font-size: 13px; line-height: 1.42; color: var(--text-2); }
-  .kguide .kg-sec { margin: 14px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sysblue); }
-  .kguide .kg-p { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); }
-  .kguide .kg-p b { color: var(--text); font-weight: 600; }
-  .kguide .kg-tg { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--fill); font-size: 13px; line-height: 1.45; }
-  .klink { display: block; margin: 12px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--sysblue); font: inherit; font-size: 14px; font-weight: 600; }
-  .grv { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(10,6,8,.55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; transition: opacity .5s var(--ease); padding: 24px; }
-  .grv.on { opacity: 1; }
-  .grv-in { position: relative; width: 100%; max-width: 360px; height: 460px; }
-  .gbx { position: absolute; left: 50%; top: 120px; width: 150px; height: 130px; margin-left: -75px; transform: translateY(40px) scale(.8); opacity: 0; transition: transform .9s var(--spring), opacity .5s; }
-  .grv.on .gbx { transform: none; opacity: 1; }
-  .gbx .bd { position: absolute; left: 8px; right: 8px; bottom: 0; height: 92px; border-radius: 14px; background: linear-gradient(150deg, #a8324d, #5a0f20); box-shadow: 0 24px 50px rgba(0,0,0,.35); }
-  .gbx .ld { position: absolute; left: 0; right: 0; top: 18px; height: 34px; border-radius: 12px; background: linear-gradient(150deg, #c0475f, #6d1528); box-shadow: 0 6px 14px rgba(0,0,0,.25); transition: transform .9s cubic-bezier(.2,.9,.25,1), opacity .9s; }
-  .gbx .rb { position: absolute; left: 50%; top: 18px; bottom: 0; width: 18px; margin-left: -9px; background: linear-gradient(90deg, #e9cf9b, #fff3d8, #c9a063); }
-  .gbx .bow { position: absolute; left: 50%; top: -2px; width: 60px; height: 26px; margin-left: -30px; transition: transform .9s cubic-bezier(.2,.9,.25,1), opacity .9s; }
-  .gbx .bow::before, .gbx .bow::after { content: ""; position: absolute; top: 0; width: 28px; height: 22px; border-radius: 50% 50% 40% 40%; border: 6px solid #e9cf9b; }
-  .gbx .bow::before { left: 0; transform: rotate(-18deg); } .gbx .bow::after { right: 0; transform: rotate(18deg); }
-  .gbx.shake { animation: gshake .9s ease-in-out; }
-  .gbx.wait { animation: gshake .9s ease-in-out infinite; } /* трясётся, пока сервер отвечает */
-  @keyframes gshake { 0%, 100% { transform: none; } 15% { transform: rotate(-6deg); } 30% { transform: rotate(6deg); } 45% { transform: rotate(-5deg) translateY(-4px); } 60% { transform: rotate(4deg); } 75% { transform: rotate(-2deg) translateY(-2px); } }
-  .gbx.open .ld { transform: translate(40px, -150px) rotate(38deg); opacity: 0; }
-  .gbx.open .bow { transform: translate(-50px, -170px) rotate(-40deg); opacity: 0; }
-  .gbx.gone { transition: transform .8s var(--ease), opacity .6s; transform: translateY(80px) scale(.9); opacity: 0; }
-  .glow { position: absolute; left: 50%; top: 170px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: radial-gradient(circle, rgba(255,230,190,.95), rgba(255,200,150,0) 70%); transform: scale(0); transition: transform 1.1s var(--ease), opacity 1.2s; }
-  .glow.on { transform: scale(46); opacity: 0; }
-  .gp { position: absolute; left: 0; right: 0; top: 40px; padding: 26px 22px 22px; border-radius: 26px; background: var(--surface); text-align: center; transform: translateY(30px) scale(.92); opacity: 0; transition: transform .9s var(--spring), opacity .6s var(--ease); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
-  .gp.on { transform: none; opacity: 1; }
-  .gp .e { font-size: 58px; line-height: 1; }
-  .gp .k { margin-top: 10px; font-size: 12px; font-weight: 700; letter-spacing: .28em; color: var(--sysblue); }
-  .gp .t { margin-top: 6px; font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
-  .gp .s { margin-top: 4px; color: var(--text-2); }
-  .gp .terms { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--fill); font-size: 13px; line-height: 1.5; text-align: left; color: var(--text-2); }
-  .gp .terms b { color: var(--text); } .gp .terms .no { color: #b23a4a; font-weight: 600; }
-  .gp .gauto { margin: 16px auto 0; width: 64px; height: 3px; border-radius: 2px; background: var(--fill); overflow: hidden; } /* закроется само */
-  .gp .gauto i { display: block; height: 100%; background: var(--sysblue); transform-origin: left; }
-  .gp .gauto i.run { animation: gbar var(--gdur, 3s) linear forwards; }
-  @keyframes gbar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-  .gconf i { position: absolute; left: 50%; top: 170px; width: 8px; height: 12px; border-radius: 2px; opacity: 0; }
-
   /* геолокация кассы */
   .kplace { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; font-size: 14px; font-weight: 600; background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); }
   .kplace.far { background: color-mix(in srgb, var(--orange) 14%, transparent); color: var(--orange); }
@@ -627,18 +537,12 @@
   .kplace button { margin-left: auto; border: 0; border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 13px; background: var(--accent); color: var(--on-accent); }
   .geo-row { background: var(--surface); border-radius: var(--r); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
   .geo-row .gn { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 700; font-size: 16px; }
-  .geo-row .gb { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); white-space: nowrap; }
-  .geo-row .gb.no { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
   .geo-row .gc { margin-top: 4px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
   .geo-row .gc.unset { color: var(--orange); font-weight: 600; }
   .geo-row .ga { display: flex; gap: 8px; margin-top: 12px; }
   .geo-row .ga input { flex: 1; padding: 11px 13px; font-size: 14px; }
   .geo-row .ga button { border: 0; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 600; background: var(--fill); color: var(--text); white-space: nowrap; }
   .geo-row .here { margin-top: 10px; }
-  /* касса: подарок */
-  .kgift .kg-h { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sysblue); }
-  .kgift .kg-t { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin-top: 6px; }
-  .kgift .kg-s { color: var(--text-2); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -662,7 +566,7 @@
   <section id="guest" class="hidden">
     <div class="msg" id="inviteMsg"></div>
 
-    <div class="stage"><div class="wallet" id="wallet" data-s="classic"><canvas class="fx" id="fx"></canvas><span class="glow"></span><span class="edge"></span>
+    <div class="stage"><div class="wallet" id="wallet" data-s="classic"><canvas class="fx" id="fx"></canvas><span class="glow"></span><span class="edge"></span><span class="snowcap" aria-hidden="true"></span>
       <div class="w-top">
         <div>
           <div class="w-brand">SEVEN TIMES</div>
@@ -693,7 +597,6 @@
     </div>
 
 
-    <div class="card gift hidden" id="giftBox"></div>
     <div class="card qrcard hidden" id="qrBox">
       <div class="qrtitle" id="qrTitle">Ваш QR для скидки</div>
       <div class="qrwrap" id="qrWrap"><div id="qr"></div><div class="qrover">Создаём новый QR…<br>подождите</div></div>
@@ -739,7 +642,6 @@
   <section id="kassa" class="hidden">
     <button class="scanbtn" id="scanGuest"><span class="vf"><i></i><i></i><i></i><i></i><b></b></span><span>Сканировать QR гостя</span><span class="hint">Скан покажет скидку — применится после «Активировать»</span></button>
     <div id="kRes"></div>
-    <button class="klink" id="kGuideBtn">📖 Нұсқаулық — таңғы асқа сыйлық</button>
     <div class="caps">Мои сканы</div>
     <div class="list log" id="kLog"><div class="empty">Загрузка</div></div>
   </section>
@@ -901,7 +803,7 @@
     <div class="page hidden" id="pGeo">
       <div class="pagehead"><button class="back" data-back>Админ</button></div>
       <div class="ptitle">Точки на карте</div>
-      <div class="note" style="margin-top:0">Касса определяет точку по телефону кассира — в радиусе <b id="geoR">50</b> м. Кассиры могут меняться: где стоит телефон, та точка и засчитается. Подарки к завтраку гасятся только на точках с отметкой «подарки».</div>
+      <div class="note" style="margin-top:0">Касса определяет точку по телефону кассира — в радиусе <b id="geoR">50</b> м. Кассиры могут меняться: где стоит телефон, та точка и засчитается.</div>
       <div id="geoList"></div>
       <div class="note">Как задать: встаньте внутри кафе и нажмите «Я здесь — запомнить». Или вставьте координаты из 2ГИС / Google Maps (долгое нажатие на здание) в виде «51.2345, 51.3678».</div>
       <div class="msg" id="geoMsg"></div>
@@ -963,50 +865,6 @@
   <p class="lead" id="cgText"></p>
   <button class="btn big" id="cgOk" style="margin-top:22px">Отлично</button>
 </div>
-<div class="sheet grules" id="giftRules">
-  <div class="grab"></div>
-  <p class="gr-h">Условия акции</p>
-  <p class="gr-s">«Подарки к завтраку» в Seven Times</p>
-  <ol id="grList"></ol>
-  <p class="gr-fh">7. Частые вопросы</p>
-  <div class="gr-faq" id="grFaq"></div>
-  <button class="btn big gr-ok" id="grOk" style="margin-top:16px">Я ознакомлен</button>
-</div>
-<div class="sheet grules kguide" id="kGuide">
-  <div class="grab"></div>
-  <p class="gr-h">Таңғы асқа сыйлық</p>
-  <p class="gr-s">08:00–12:00 · 12:00-ден кейін бәрі жойылады</p>
-  <div class="kg-sec">Не істейсіз</div>
-  <ol>
-    <li>Қонақ <b>таңғы асқа</b> тапсырыс береді.</li>
-    <li>QR-кодын сканерлейсіз (12:00-ге дейін).</li>
-    <li>Көк тақта <b>«Выдать подарок»</b> шығады — сыйлықты бересіз. Болды! Батырма жоқ, визит өзі есептеледі.</li>
-  </ol>
-  <p class="kg-p">Чекті r_keeper-де таңғы аспен бірге өткізесіз. Бұл күні карта бойынша жеңілдік жасамайсыз.</p>
-  <p class="kg-p">📍 Абулхаир Хана 177 — 08:00-ден · Самал 70/3 — 11:00-ден · Скоробогатова — сыйлық жоқ.</p>
-  <div class="kg-sec">🍳 Бас жүлде</div>
-  <p class="kg-p">Көк тақтада <b>«Завтрак за 999 ₸»</b> шықса — қонақ <b>ағылшынша таңғы ас, түрікше таңғы ас немесе шакшуканы</b> таңдайды және 999 ₸ төлейді. 7 күн бойы күн сайын 12:00-ге дейін келе алады — касса өзі көрсетеді.</p>
-  <div class="kg-sec">Басқа жазу шықса</div>
-  <ul>
-    <li><b>«Подарок уже получен»</b> — бүгін берілген. Сол чек болса — өткізіңіз, жаңа чек — жеңілдіксіз.</li>
-    <li><b>«Подарок сгорел»</b>, <b>«закончились»</b>, <b>«не выдаются»</b> — сыйлық жоқ, экрандағы әдеттегі жеңілдік.</li>
-    <li>Көк тақта жоқ — қонақ сыйлық ашпаған, бәрі әдеттегідей.</li>
-  </ul>
-  <div class="kg-sec">Қонақ сұраса (кассир мен даяшы)</div>
-  <ul>
-    <li><b>Қалай аламын?</b> — Картада «Открыть подарок» (08:00–12:00), таңғы ас + QR кассаға.</li>
-    <li><b>Таңғы ассыз?</b> — Жоқ, тек таңғы аспен.</li>
-    <li><b>12:00-ден кейін?</b> — Жоқ, жойылады. Ертең таңертең — жаңасы.</li>
-    <li><b>Ауыстыруға бола ма?</b> — Жоқ, сыйлық кездейсоқ, ақшаға айырбасталмайды.</li>
-    <li><b>Жеңілдік пен сыйлық бірге?</b> — Жоқ, бір күнде біреуі ғана.</li>
-    <li><b>Жеңілдік керек</b> — сканерге дейін картада «Отказаться от подарка».</li>
-    <li><b>Сыйлықтар бітті?</b> — Күніне саны шектеулі, ертең ертерек келіңіз.</li>
-    <li><b>Бас жүлде?</b> — 09:00-ге дейін ашып, таңғы асқа келіңіз.</li>
-    <li><b>Карта жоқ?</b> — @seventimesuralsk каналында «Открыть карту».</li>
-  </ul>
-  <p class="kg-tg">Түсінбесеңіз: «Барлығы Telegram-да жазылған — @seventimesuralsk каналында» деңіз.</p>
-  <button class="btn big" id="kGuideOk" style="margin-top:14px">Түсінікті</button>
-</div>
 <div class="sheet" id="dlg">
   <div class="grab"></div>
   <p class="h" id="dlgTitle" style="text-align:center;margin-bottom:14px"></p>
@@ -1017,7 +875,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v50';
+const APP_VERSION = 'v51';
 const API_URL = 'https://script.google.com/macros/s/AKfycbyESG3-7usokAbxpAR-UGiAdzXkZqcaB4rB9MjEYrETJG42QWABRuqC1uSHCqZi-IXC2A/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -1199,6 +1057,34 @@ const STATUSES = {
   owner: { name: 'Owner', fx: 'owner', wallet: 'champagne' },
 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ══════════ Зима: снег с 25 ноября по 28 февраля (по Уральску), в марте выключается сам. ?season=winter|off — проверить ══════════
+const WINTER = (() => { const q = new URLSearchParams(location.search).get('season'); if (q) return q === 'winter'; const d = new Date(Date.now() + 5 * 3600e3), m = d.getUTCMonth(); return m === 11 || m === 0 || m === 1 || (m === 10 && d.getUTCDate() >= 25); })();
+if (WINTER) document.documentElement.classList.add('winter');
+function startSnow() {
+  if (!WINTER || $('snow')) return;
+  const cv = document.createElement('canvas'); cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+  const ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = [], last = 0, raf = 0;
+  const mk = (top) => { const big = Math.random() < .14; // крупные — ближе, прозрачнее: глубина
+    return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: big ? 3.2 + Math.random() * 3 : 1 + Math.random() * 2, v: big ? 34 + Math.random() * 26 : 14 + Math.random() * 24,
+      a: big ? .22 + Math.random() * .18 : .45 + Math.random() * .45, ph: Math.random() * 6.28, sw: 6 + Math.random() * 16 }; };
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(70, W * H / 6500)); while (flakes.length < n) flakes.push(mk()); flakes.length = n; };
+  const draw = (t) => {
+    raf = 0; if (document.hidden) return;
+    const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+    const c = document.documentElement.dataset.theme === 'dark' ? '255,255,255' : '140,178,226'; // на светлом фоне белый снег не виден — голубоватый
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.v * dt; f.ph += dt * .9; if (f.y - f.r > H) Object.assign(f, mk(true));
+      ctx.fillStyle = `rgba(${c},${f.a})`; ctx.beginPath(); ctx.arc(f.x + Math.sin(f.ph) * f.sw, f.y, f.r, 0, 6.283); ctx.fill();
+    }
+    if (!calm) raf = requestAnimationFrame(draw); // «уменьшить движение» — снег стоит
+  };
+  size(); addEventListener('resize', size);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) { last = 0; raf = requestAnimationFrame(draw); } }); // свернули — не тратим батарею
+  raf = requestAnimationFrame(draw);
+}
+startSnow();
 let cardTheme = 'midnight', cardStatus = '', stopFx = null;
 function paintStatus(s) {
   if (!STATUSES[s]) s = 'classic';
@@ -1283,18 +1169,8 @@ function countTo(el, to, suffix = '', prefix = '', dur = 800) {
 
 // Чтения можно безопасно повторить: при обрыве сети, зависании или HTML-ошибке Apps Script пробуем ещё раз.
 // Действия (скидка, рассылка, выдача прав) не повторяем никогда — иначе двойная скидка или двойная рассылка.
-// giftOpen/giftRefuse — повтор безопасен (сервер вернёт тот же подарок): таймаут 20 с и повтор при сбое сети
-const READS = new Set(['giftOpen', 'giftRefuse', 'me', 'code', 'cashierLog', 'adminData', 'adminLog', 'adminFind', 'adminInviteStatus', 'adminPersonInviteStatus', 'adminAdminInviteStatus']);
+const READS = new Set(['me', 'code', 'cashierLog', 'adminData', 'adminLog', 'adminFind', 'adminInviteStatus', 'adminPersonInviteStatus', 'adminAdminInviteStatus']);
 const NET_ERR = 'Сервер не отвечает. Проверьте интернет и попробуйте ещё раз.';
-// Часы сервера (приходят с подарком): телефон может спешить или отставать — отсчёты и кнопка «Открыть» идут по серверу
-let giftSkew = 0, giftDay = 0;
-const gnow = () => Date.now() + giftSkew;
-const oralDay = (t) => Math.floor((t + 5 * 3600e3) / 864e5); // день по Уральску
-function giftClock(j) {
-  const g = j && (j.gift || j.card?.gift); if (!g) return;
-  if (g.now) { const k = g.now - Date.now(); giftSkew = Math.abs(k) > 2000 ? k : 0; } // сервер v32+
-  giftDay = oralDay(g.now || gnow());
-}
 async function api(action, data = {}) {
   const read = READS.has(action), tries = read ? 3 : 1;
   // text/plain — без CORS-предзапроса, Apps Script такое принимает
@@ -1313,7 +1189,6 @@ async function api(action, data = {}) {
     // карта открыта в Telegram, но подпись не прошла — бот сменил токен или сессия старая: просто переоткрыть
     if (j && !j.ok && tg?.initData && /Открой карту через бота/.test(j.error || '')) j.error = 'Закройте карту и откройте её заново — она обновится';
     if (!j || !j.ok) { const err = new Error((j && j.error) || 'Ошибка'); err.data = j; throw err; }
-    giftClock(j);
     return j;
   }
 }
@@ -1410,17 +1285,15 @@ function renderCard(c) {
   paintVisits(c);
   maybeReveal(c, ok && !blocked);
   welcomeCountdown(c.welcome, ok && !blocked);
-  if (!ok || blocked) renderGift(null); else if (c.gift !== undefined) renderGift(c.gift); else renderGift();
   showNotice(c.notice);
 }
 
-// Мои визиты: только сколько и когда (сколько осталось до скидки — знают только админы) + «Отказ от подарка» с датой и временем
+// Мои визиты: только сколько и когда (сколько осталось до скидки — знают только админы)
 function paintVisits(c) {
-  if (c.history === undefined && c.refusals === undefined) return; // обновление QR — без истории, держим прошлое
-  const hist = Array.isArray(c.history) ? c.history : [], refs = Array.isArray(c.refusals) ? c.refusals : [];
+  if (c.history === undefined) return; // обновление QR — без истории, держим прошлое
+  const hist = Array.isArray(c.history) ? c.history : [];
   const day = (ts) => new Date(ts).toLocaleDateString('ru', { day: 'numeric', month: 'long', weekday: 'short' });
   const list = hist.map((v) => ({ ts: v.ts, h: `<div class="vrow"><span>${day(v.ts)}</span><span>${esc(v.branch)}</span></div>` }))
-    .concat(refs.map((x) => ({ ts: x.ts, h: `<div class="vrow ref"><span>${day(x.ts)}, ${new Date(x.ts).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}</span><span>Отказ от подарка</span></div>` })))
     .sort((a, b) => b.ts - a.ts);
   $('visitsCnt').textContent = hist.length || '';
   $('visitsList').innerHTML = list.length ? list.map((x) => x.h).join('')
@@ -2102,227 +1975,6 @@ $('invCodeBtn').onclick = async () => {
 };
 
 
-// ══════════ Подарок к завтраку ══════════
-// Открыть — с 8:00 до 12:00, погасить у кассира — до 17:00. Только с завтраком и только на точках из условий
-let giftSt = null, giftTimer = 0, giftBusy = false, giftShown = '';
-const hm = (h) => (h >= 24 ? '00' : h) + ':00'; // 24 — до полуночи
-const dayRu = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('ru', { day: 'numeric', month: 'long' });
-const MENU999 = 'английский, турецкий или шакшука'; // завтраки за 999 ₸ — сервер v36 присылает свои (main.menu)
-const menu999 = (s) => esc((s && s.main && s.main.menu) || MENU999);
-const gmenu = (s) => `<div class="gmenu">🍳 Завтрак на выбор: <b>${menu999(s)}</b></div>`; // главный приз: какие завтраки за 999 ₸
-const nb = (t) => String(t).replace(/(\d) ₸/g, '$1&nbsp;₸'); // «999 ₸» не разрывается на две строки
-const dayLong = (t) => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long', timeZone: 'Asia/Oral' });
-const GIFT_NOTES = { 'Абулхаир Хана 177': 'с 8:00', 'Самал 70/3': 'с 11:00' }; // часы работы точек; сервер присылает свои (GIFT_NOTES)
-const giftNotes = (s) => Object.assign({}, GIFT_NOTES, s.notes || {}), giftBf = (s) => s.breakfast || 12;
-const p2 = (n) => String(n).padStart(2, '0');
-function fmtCd(ms) {
-  ms = Math.max(0, ms || 0); const t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, sec = t % 60;
-  return d ? `${d} д ${p2(h)}:${p2(m)}` : `${p2(h)}:${p2(m)}:${p2(sec)}`;
-}
-// под подарком на анимации открытия — коротко: с завтраком и где
-function giftTermsHtml(s) {
-  const nt = giftNotes(s);
-  return `<b>Только с завтраком</b> · покажите QR кассиру до ${hm(giftBf(s))} — подарок сразу<br>${s.branches.map((b) => esc(b) + (nt[b] ? ' · ' + esc(nt[b]) : '')).join('<br>')}${s.other && s.other.length ? `<br><span class="no">${s.other.map(esc).join(', ')} — не действует</span>` : ''}`;
-}
-// «Условия акции» — юридически, коротко, на один экран без прокрутки
-function giftRulesList(s) {
-  const from = s.from || s.startDay, nt = giftNotes(s), bf = hm(giftBf(s)), mp = s.main;
-  const br = s.branches.map((b) => esc(b) + (nt[b] ? ` (${esc(nt[b])})` : '')).join(', ');
-  return [
-    `Организатор — кофейни Seven Times, г. Уральск. Акция действует${from ? ' с ' + dayRu(from) : ''} на ${br}.${s.other && s.other.length ? ` На ${s.other.map(esc).join(', ')} не действует.` : ''}`,
-    'Участник — владелец карты Seven Times с подтверждённым номером. Один подарок в день, вид подарка — случайный.',
-    `Подарок открывается в карте с ${hm(s.open)} до ${hm(s.close)} и выдаётся <b>только к завтраку</b> по QR до ${bf}. Без скана до ${bf} подарок аннулируется.`,
-    '<b>В один день — либо подарок, либо скидка по карте.</b> До скана от подарка можно отказаться.',
-    `Количество подарков ограничено.${mp ? ` Главный приз — завтраки за ${mp.price} ₸ в течение ${mp.days} дней (${esc(mp.menu || MENU999)} — на выбор): может выпасть при открытии подарка до ${hm(mp.before)}, действует раз в день до ${bf}.` : ''}`,
-    'Подарок не обменивается на деньги и не передаётся. Организатор вправе отказать в подарке при злоупотреблении условиями, а также изменить или завершить акцию, сообщив в @seventimesuralsk.',
-  ];
-}
-// 7. Частые вопросы — коротко и твёрдо: что спрашивают гости, которые не разобрались или недовольны
-function giftFaq(s) {
-  const nt = giftNotes(s), bf = hm(giftBf(s)), mp = s.main || { price: 999, before: 9, days: 7 };
-  const br = s.branches.map((b) => esc(b) + (nt[b] ? ` (${esc(nt[b])})` : '')).join(' и '), oth = s.other && s.other.length ? ` На ${s.other.map(esc).join(', ')} акция не действует.` : '';
-  return [
-    ['Почему нет кнопки «Открыть подарок»?', `Подарок открывается с ${hm(s.open)} до ${hm(s.close)}. Если кнопки нет — сейчас другое время, сегодня по карте уже была скидка или подарки на сегодня закончились. Новый подарок — завтра с ${hm(s.open)}.`],
-    ['Открыл подарок — что дальше?', `Закажите завтрак и покажите QR из карты кассиру до ${bf}. Кассир увидит подарок на экране и выдаст его.`],
-    ['Можно без завтрака, только кофе?', 'Нет. Подарок выдаётся только при заказе завтрака.'],
-    ['Почему другу выпал кофе, а мне другое?', 'Вид подарка определяется случайно для каждой карты. Заменить его нельзя.'],
-    ['Можно поменять подарок или получить деньгами?', 'Нет. Подарок не обменивается на другой подарок, скидку или деньги.'],
-    ['Почему подарок сгорел, я же его открыл?', `Подарок действует только в день открытия до ${bf}. Если QR не отсканирован до ${bf}, подарок аннулируется автоматически. Завтра с ${hm(s.open)} — новый.`],
-    ['Почему не дали скидку по карте?', 'В один день действует что-то одно: подарок или скидка по карте. Нужна скидка — до скана нажмите «Отказаться от подарка».'],
-    ['Отказался по ошибке — можно вернуть?', `Нет, отказ отменить нельзя. Новый подарок — завтра с ${hm(s.open)}.`],
-    ['Почему подарков не осталось?', 'Количество подарков на каждой точке в день ограничено. Приходите пораньше.'],
-    ['Где действует акция?', `${br}.${oth}`],
-    ['Можно передать подарок или взять два?', 'Нет. Один подарок в день на одну карту, подарок не передаётся. При злоупотреблении (например, несколько карт на одного человека) организатор вправе отказать в выдаче.'],
-    ['Как выиграть главный приз?', `Главный приз может выпасть только при открытии подарка до ${hm(mp.before)}. Количество главных призов ограничено.`],
-    ['Выиграл главный приз — что дальше?', `В тот же день до ${bf} покажите QR кассиру. Затем ${mp.days} дней со дня выигрыша — раз в день до ${bf} завтрак за ${mp.price} ₸ на выбор: ${esc(mp.menu || MENU999)}. Пропущенные дни не переносятся.`],
-    ['Кассир не знает про акцию', 'Просто покажите QR — касса сама показывает подарок. Все условия — здесь, в карте, и в Telegram-канале @seventimesuralsk.'],
-    ['Что-то не работает', 'Проверьте интернет и откройте карту заново. Не помогло — покажите карту кассиру или напишите в Telegram @seventimesuralsk.'],
-  ];
-}
-function openGiftRules() {
-  if (!giftSt) return; tick();
-  $('grList').innerHTML = giftRulesList(giftSt).filter(Boolean).map((x) => `<li>${nb(x)}</li>`).join('');
-  $('grFaq').innerHTML = giftFaq(giftSt).map(([q, a]) => `<details><summary>${q}</summary><p>${nb(a)}</p></details>`).join(''); // ответ — по нажатию на вопрос
-  openSheet('giftRules'); $('giftRules').scrollTop = 0;
-}
-$('grOk').onclick = closeSheets;
-$('kGuideBtn').onclick = () => { tick(); openSheet('kGuide'); $('kGuide').scrollTop = 0; };
-$('kGuideOk').onclick = closeSheets;
-// Окно «Открыть подарок» [8:00, 12:00]: сервер присылает начало (до старта, до открытия, закрыто) или конец (открыто) — второе считаем сами
-function giftWin(s) {
-  const len = ((s.close || 12) - (s.open || 8)) * 3600e3, o = s.opensAt || s.startsAt || (s.closesAt ? s.closesAt - len : 0);
-  return o ? [o, s.closesAt && s.closesAt > o ? s.closesAt : o + len] : null;
-}
-function giftPhase(s) {
-  const now = gnow(), w = giftWin(s); let p = s.phase;
-  const orderEnd = s.orderUntil || s.useUntil; // до 12:00 не отсканировали — сгорел
-  if (p === 'got' && !s.test && orderEnd && now >= orderEnd) p = 'expired';
-  if ((p === 'soon' || p === 'before' || p === 'closed') && w && now >= w[0]) p = 'open'; // 8:00 — кнопка и отсчёт до 12:00 появляются сами
-  if (p === 'open' && !s.test && w && now >= w[1]) p = 'closed';
-  return p;
-}
-const giftNext = (s) => { const w = giftWin(s); return !w ? 0 : w[0] > gnow() ? w[0] : w[0] + 864e5; }; // «через …» — до ближайших 8:00
-// Минимализм: «Ваш подарок», обратный отсчёт внутри, где действует и где нет, завтраки до 12:00, «Условия акции»
-const ICON_YES = '<svg class="ic" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="var(--green)" opacity=".16"/><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ICON_NO = '<svg class="ic" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="var(--text-3)" opacity=".2"/><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round"/></svg>';
-function paintGift() {
-  const s = giftSt, box = $('giftBox'), qt = $('qrTitle');
-  const p = s && giftPhase(s);
-  giftShown = giftKey(s, p);
-  // нет подарков, отказался или сегодня уже была скидка (подарок не открывал) — блока нет, всё как обычно
-  if (!s || (p === 'refused' && !s.retest) || (p === 'blocked' && !s.prize)) { box.classList.add('hidden'); if (qt) qt.textContent = 'Ваш QR для скидки'; return; }
-  if (qt) qt.textContent = p === 'got' ? 'Ваш QR — для подарка' : p === 'pass' && !s.pass?.today ? `Ваш QR — для завтрака за ${s.pass?.price || 999} ₸` : 'Ваш QR для скидки';
-  const pz = s.prize, nt = giftNotes(s);
-  const cd = (label, to) => `<div class="cd"><i>${label}</i><b data-cd="${to || 0}">${fmtCd((to || 0) - gnow())}</b></div>`;
-  const st = (cls, t) => `<div class="cd ${cls}"><b>${t}</b></div>`;
-  const row = (e, t, sub, right) => `<div class="gpz"><span class="pe">${e}</span><div class="pt"><b>${nb(t)}</b>${sub ? `<span>${sub}</span>` : ''}</div>${right}</div>`;
-  const big = pz && pz.k === 'b999'; // главный приз: меню — отдельной строкой ниже
-  const prz = (right) => row(esc(pz.e), esc(pz.title), big ? `${(s.main && s.main.days) || 7} дней · каждое утро до ${hm(giftBf(s))}` : esc(pz.sub), right);
-  let kick = big ? 'Главный приз' : 'Ваш подарок', body = '', full = true;
-  if (p === 'soon') { kick = 'Подарки к завтраку'; body = row('🎁', 'С ' + dayRu(s.startDay), 'каждое утро — подарок', cd('до старта', s.startsAt)); }
-  else if (p === 'before') body = row('🎁', 'Подарок к завтраку', `откроется в ${hm(s.open)}`, cd('до открытия', s.opensAt));
-  else if (p === 'open') { const rc = realCd(s), w = giftWin(s); body = row('🎁', 'Подарок ждёт', s.test ? 'главный админ: открыть можно в любое время' : `открыть до ${hm(s.close)}`, rc ? cd(rc[0], rc[1]) : w ? cd('осталось', w[1]) : '') + '<button class="btn big gbtn" id="giftOpen">Открыть подарок</button>'; }
-  else if (p === 'closed') body = row('🎁', 'Новый подарок', `завтра с ${hm(s.open)}`, cd('через', giftNext(s)));
-  else if (p === 'soldout') body = row('🎁', 'Подарки на сегодня закончились', `завтра с ${hm(s.open)} — приходите пораньше`, cd('через', giftNext(s)));
-  else if (p === 'pass') { const ps = s.pass || {}; kick = 'Главный приз'; // неделя завтраков за 999 ₸
-    body = row('🍳', `Завтраки за ${ps.price || 999} ₸`, `до ${dayLong(ps.until - 1)} · каждое утро до ${hm(giftBf(s))}`, ps.today ? st('ok', 'Сегодня ✓') : cd('неделя ещё', ps.until)) + gmenu(s) + retest(); }
-  else if (p === 'got') body = prz(s.test && s.orderUntil && gnow() >= s.orderUntil ? '<div class="cd"><i>тест</i><b class="sm">не сгорает</b></div>' // главный админ после 12:00
-    : s.orderUntil ? cd(`завтрак до ${hm(giftBf(s))}`, s.orderUntil) : cd('осталось', s.useUntil)) + (pz && pz.k === 'b999' ? gmenu(s) : ''); // старый сервер — без orderUntil
-  else if (p === 'used') { body = prz(st('ok', 'Получен ✓')) + retest(); full = false; }
-  else if (p === 'refused') { body = prz(st('off', 'Отказ')) + retest(); full = false; } // сюда — только главный админ (тест)
-  // сгорел / не действует — сам подарок не показываем: со скриншотом нечего показывать на кассе
-  else if (p === 'expired') { body = row('<span class="gx">🎁</span>', 'Подарок сгорел', `Не отсканирован до ${hm(giftBf(s))}. Завтра с ${hm(s.open)} — новый`, ''); full = false; }
-  else if (p === 'blocked') { body = row('<span class="gx">🎁</span>', 'Подарок сегодня не действует', `По карте уже была скидка. Завтра с ${hm(s.open)} — новый`, ''); full = false; }
-  const showLeft = !!s.stock && !!me?.admin && (p === 'open' || p === 'got' || p === 'soldout'); // сколько подарков осталось — видят только админы
-  const places = full ? `<div class="gpl">${s.branches.map((b) => { const l = showLeft ? s.stock[b] : undefined, none = l === 0;
-    return `<div${none ? ' class="n"' : ''}>${none ? ICON_NO : ICON_YES}<span>${esc(b)}${nt[b] ? ` <em>· ${esc(nt[b])}</em>` : ''}${l === undefined ? '' : none ? ' <em>· на сегодня закончились</em>' : ` <em>· осталось ${l}</em>`}</span></div>`; }).join('')}${(s.other || []).map((b) => `<div class="n">${ICON_NO}<span>${esc(b)} · не действует</span></div>`).join('')}</div>` : '';
-  const foot = p === 'pass' ? `<b>Покажите QR кассиру до ${hm(giftBf(s))}</b> · завтрак за ${s.pass?.price || 999} ₸` : p === 'got' && s.orderUntil ? `<b>Только с завтраком</b> · покажите QR кассиру до ${hm(giftBf(s))}` : `<b>Только с завтраком</b> · завтраки до ${hm(giftBf(s))}`;
-  box.innerHTML = `<div class="gk">${kick}</div>${body}${places}<div class="gft"><span>${foot}</span><button class="glink" id="giftRulesBtn">Условия акции</button></div>${p === 'got' && s.from !== undefined ? '<button class="gref" id="giftRefuse">Отказаться от подарка</button>' : ''}`;
-  box.classList.remove('hidden');
-  const b = $('giftOpen'); if (b) b.onclick = openGift;
-  const rf = $('giftRefuse'); if (rf) rf.onclick = refuseGift;
-  $('giftRulesBtn').onclick = openGiftRules;
-}
-// обратный отсчёт — раз в секунду; сменилась фаза (8:00, 12:00, 17:00) — перерисовываем
-// Главный админ: отсчёт как у гостей — до старта / до открытия (8:00) / осталось (до 12:00) / через (до завтра 8:00)
-function realCd(s) {
-  const r = s && s.test && s.real; if (!r) return null; const now = gnow();
-  if (now < r.opensAt) return [r.soon ? 'до старта' : 'до открытия', r.opensAt];
-  if (now < r.closesAt) return ['осталось', r.closesAt];
-  return ['через', r.opensAt + 864e5];
-}
-const giftKey = (s, p) => (p || '') + '|' + ((realCd(s) || [])[0] || '') + '|' + (s && s.orderUntil && gnow() >= s.orderUntil ? 'x' : ''); // смена надписи — перерисовать
-// после выдачи/отказа главный админ открывает подарок заново (тест) и видит, что у гостей
-function retest() {
-  const s = giftSt; if (!s || !s.retest) return '';
-  const rc = realCd(s);
-  return `<button class="btn big gbtn" id="giftOpen">Открыть ещё раз (тест)</button>${rc ? `<div class="gtest">У гостей сейчас: ${rc[0]} <b data-cd="${rc[1]}">${fmtCd(rc[1] - gnow())}</b></div>` : ''}`;
-}
-function giftTick() {
-  if (!giftSt) return;
-  // карта открыта с прошлого дня (свёрнута на ночь) — вчерашний «Получен» / «Сгорел» не держим: берём свежий профиль
-  if (giftDay && oralDay(gnow()) !== giftDay) { giftDay = 0; api('me').then((m) => load(m)).catch(() => {}); }
-  if (giftKey(giftSt, giftPhase(giftSt)) !== giftShown) return paintGift();
-  document.querySelectorAll('#giftBox [data-cd]').forEach((el) => { el.textContent = fmtCd(+el.dataset.cd - gnow()); });
-}
-function renderGift(s) {
-  if (s !== undefined) giftSt = s; // обновление QR приходит без поля — держим прошлое
-  clearInterval(giftTimer); paintGift(); if (giftSt) giftTimer = setInterval(giftTick, 1000);
-}
-async function openGift() {
-  if (giftBusy) return; giftBusy = true; tick();
-  const s0 = giftSt, pre = s0 && s0.pre; // подарок на сегодня сервер уже выбрал — открываем мгновенно, запись идёт параллельно
-  const b = $('giftOpen'); if (b) { b.disabled = true; b.textContent = 'Открываем…'; }
-  const anim = giftAnim(!!pre);
-  if (pre) {
-    const opt = Object.assign({}, s0, { phase: 'got', prize: pre, pre: null, retest: false, orderUntil: s0.orderUntil || s0.closesAt || (giftWin(s0) || [])[1] });
-    anim.reveal(opt); giftSt = opt; clearInterval(giftTimer); paintGift(); giftTimer = setInterval(giftTick, 1000); // карта сразу показывает подарок
-  }
-  try {
-    const r = await api('giftOpen');
-    if (me?.card) { me.card.gift = r.gift; saveMe(me); }
-    if (pre) { if (r.gift?.prize && r.gift.prize.k !== pre.k) anim.fix(r.gift); renderGift(r.gift); }
-    else { if (r.gift && r.gift.phase === 'got') await anim.reveal(r.gift); else anim.cancel(); renderGift(r.gift); }
-  } catch (e) {
-    anim.cancel(); haptic('error'); renderGift(s0);
-    alertMsg(e.data || !pre ? e.message : 'Нет связи — подарок не сохранился. Нажмите «Открыть подарок» ещё раз');
-    if (e.data) api('me').then((m) => load(m)).catch(() => {}); // сервер отказал — карта показывала устаревшее: берём свежее
-  }
-  giftBusy = false;
-}
-// «Отказаться от подарка» — сразу, без вопросов: карта как обычно, работает своя скидка. В «Моих визитах» — «Отказ от подарка»
-async function refuseGift() {
-  if (giftBusy) return;
-  giftBusy = true; tick(); const b = $('giftRefuse'); if (b) { b.disabled = true; b.textContent = 'Отказываемся…'; }
-  try { const r = await api('giftRefuse'); haptic('success'); if (me?.card) { me.card.gift = r.gift; me.card.refusals = [{ ts: gnow() }].concat(me.card.refusals || []); paintVisits(me.card); saveMe(me); } renderGift(r.gift); }
-  catch (e) { haptic('error'); alertMsg(e.message); paintGift(); }
-  giftBusy = false;
-}
-// Открытие подарка: коробка появляется и трясётся сразу, пока ждём сервер; пришёл подарок — открывается (не раньше 0,7 с)
-function giftAnim(fast) {
-  let ov = $('giftRv');
-  if (!ov) { document.body.insertAdjacentHTML('beforeend', `<div class="grv hidden" id="giftRv"><div class="grv-in"><div class="glow" id="gGlow"></div><div class="gbx" id="gBox"><div class="bd"></div><div class="rb"></div><div class="ld"></div><div class="bow"></div></div><div class="gconf" id="gConf"></div>
-    <div class="gp" id="gCard"><div class="e" id="gE"></div><div class="k" id="gK">ВАШ ПОДАРОК</div><div class="t" id="gT"></div><div class="s" id="gS"></div><div class="terms" id="gTerms"></div><div class="gauto"><i id="gBar"></i></div></div></div></div>`); ov = $('giftRv'); }
-  const box = $('gBox'), card = $('gCard'), glow = $('gGlow'), conf = $('gConf'), t0 = Date.now();
-  box.className = 'gbx'; card.classList.remove('on'); glow.classList.remove('on'); conf.innerHTML = ''; $('gBar').className = ''; ov.onclick = null;
-  ov.classList.remove('hidden'); void ov.offsetWidth; ov.classList.add('on');
-  try { Snd.init(); } catch {}
-  const shakeT = calm || fast ? 0 : setTimeout(() => { box.classList.add('wait'); tick(); }, 250); // ждём сервер — коробка трясётся
-  const T = fast ? { open: 180, gone: 380, card: 480 } : { open: 700, gone: 550, card: 700 };
-  const fill = (s) => { const p = s.prize || {}, main = p.k === 'b999', mp = s.main || { price: 999, days: 7 };
-    $('gE').textContent = p.e || '🎁'; $('gT').textContent = (p.title || '').replace(/(\d) ₸/g, '$1\u00a0₸'); $('gS').textContent = p.sub || '';
-    $('gK').textContent = main ? 'ГЛАВНЫЙ ПРИЗ' : 'ВАШ ПОДАРОК';
-    $('gTerms').innerHTML = main ? `<b>${mp.days} дней — завтрак за ${mp.price} ₸ каждое утро</b><br>Завтрак на выбор: ${esc(mp.menu || MENU999)}<br>Сегодня покажите QR кассиру до ${hm(giftBf(s))} — и неделя начнётся<br>${s.branches.map(esc).join('<br>')}` : giftTermsHtml(s);
-    return main; };
-  const hide = (done) => { ov.classList.remove('on'); setTimeout(() => { ov.classList.add('hidden'); if (done) done(); }, 450); };
-  return {
-    cancel() { clearTimeout(shakeT); box.classList.remove('wait'); ov.onclick = null; hide(); },
-    fix(s) { if (ov.classList.contains('on')) fill(s); }, // сервер записал другой подарок (редкая гонка) — показываем записанный
-    reveal(s) {
-      return new Promise((done) => {
-        const main = fill(s);
-        // без «Отлично»: показали подарок — окно закрывается само (главный приз — чуть дольше), тап — сразу
-        const dur = main ? 5000 : 3000; let closed = false, autoT = 0;
-        const close = () => { if (closed) return; closed = true; clearTimeout(autoT); ov.onclick = null; tick(); hide(done); };
-        const show = () => { card.classList.add('on'); haptic('success'); const bar = $('gBar'); bar.style.setProperty('--gdur', dur + 'ms'); bar.className = 'run'; ov.onclick = close; autoT = setTimeout(close, dur); };
-        clearTimeout(shakeT);
-        if (calm) { box.classList.add('gone'); return show(); }
-        setTimeout(() => {
-          box.classList.remove('wait'); box.classList.add('open'); glow.classList.add('on');
-          try { Snd.play('thump'); Snd.play('shimmer'); } catch {}
-          const cols = ['#007aff', '#5ac8fa', '#ffd60a', '#ff375f', '#ffffff'];
-          conf.innerHTML = Array.from({ length: 36 }, () => '<i></i>').join('');
-          conf.querySelectorAll('i').forEach((el, i) => { const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 150;
-            el.style.background = cols[i % cols.length];
-            el.animate([{ opacity: 1, transform: 'translate(0,0) rotate(0)' }, { opacity: 0, transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d * .8 + 120}px) rotate(${Math.random() * 720}deg)` }], { duration: 1500 + Math.random() * 600, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }); });
-          setTimeout(() => box.classList.add('gone'), T.gone);
-          setTimeout(show, T.card);
-        }, Math.max(0, T.open - (Date.now() - t0)));
-      });
-    },
-  };
-}
-
 // ══════════ Геолокация ══════════
 // Telegram LocationManager (8.0+), иначе — геолокация браузера. null — не дали доступ или не успели
 let geoCache = null, geoDenied = false;
@@ -2359,7 +2011,7 @@ async function loadGeo() {
 }
 function paintGeo(r) {
   $('geoR').textContent = r.radius;
-  $('geoList').innerHTML = r.branches.map((b, i) => `<div class="geo-row"><div class="gn"><span>${esc(b.name)}</span><span class="gb${b.gift ? '' : ' no'}">${b.gift ? 'подарки' : 'без подарков'}</span></div>
+  $('geoList').innerHTML = r.branches.map((b, i) => `<div class="geo-row"><div class="gn"><span>${esc(b.name)}</span></div>
     <div class="gc${b.lat ? '' : ' unset'}">${b.lat ? `${b.lat.toFixed(6)}, ${b.lon.toFixed(6)}${b.at ? ' · ' + fmtTime(b.at) : ''}` : 'Координаты не заданы'}</div>
     <button class="btn here" data-geo-here="${i}">📍 Я здесь — запомнить</button>
     <div class="ga"><input data-geo-in="${i}" placeholder="51.2345, 51.3678" inputmode="decimal"><button data-geo-save="${i}">Сохранить</button></div></div>`).join('');
@@ -2380,30 +2032,15 @@ function paintGeo(r) {
   }));
 }
 
-// касса: строка о подарке гостя при обычной скидке (здесь не выдаётся, сгорел, уже выдан) — без кнопок
-function giftKassaHtml(g) {
-  if (!g) return '';
-  return `<div class="card kgift" id="kGift"><div class="kg-h">${esc(g.head || '🎁 Подарок к завтраку')}</div><div class="kg-t">${esc(g.title)}</div>${g.sub ? `<div class="kg-s">${esc(g.sub)}</div>` : ''}
-    <div class="msg ${g.state === 'used' ? '' : 'err'}" style="display:block">${esc(g.note)}</div></div>`;
-}
-
 // ══════════ Касса: один скан — одна операция, скидка применяется сразу ══════════
 function kassaResult(html) { const el = $('kRes'); el.innerHTML = html; enter(el); }
 // Итог операции на кассе: зелёный — применено сейчас, оранжевый — уже было сегодня, красный — отказ
 function kassaFinal(r) {
-  if (r.kind === 'gift' && !r.again) { // один скан с подарком — крупно «ВЫДАЙ ПОДАРОК», кнопок нет
-    haptic('success');
-    const t = String(r.gift?.title || '🎁 Подарок'), sp = t.indexOf(' '), em = sp > 0 ? t.slice(0, sp) : '🎁', name = sp > 0 ? t.slice(sp + 1) : t;
-    const who = [r.name, r.card ? 'карта ' + r.card : '', r.visit ? 'визит засчитан' : ''].filter(Boolean).join(' · ');
-    kassaResult(`${placeHtml(r.place)}<div class="card kres give"><span class="ge">${esc(em)}</span><div><div class="kgv">${nb(esc(r.gift?.label || 'Выдать подарок'))}</div><div class="kgh">${nb(esc(name))}</div>${r.gift?.k === 'b999' && r.gift.sub ? `<div class="gm">${esc(r.gift.sub)}</div>` : ''}<div class="gw">${esc(who)}</div></div></div>`); // инструкция у кассиров есть — без лишнего текста
-    bindPlace(r.place); $('kRes').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // на маленьком экране — сразу видно
-    return;
-  }
   if (r.again) { // этот гость сегодня уже был: показываем, что уже применено, — без зелёной галочки, чтобы не провели второй раз
     haptic('warning');
     kassaResult(`${placeHtml(r.place)}<div class="card kres again"><div class="warn-ico">!</div><div class="who">${esc(r.name)}</div>${r.card ? `<div class="grp" style="color:var(--text-2);font-weight:400">Карта ${esc(r.card)}</div>` : ''}
       <div class="hero-num">${r.percent ? '−' + esc(r.percent) + '%' : 'Визит'}</div><div class="grp">${esc(r.group)}</div></div>
-      <div class="msg warn" style="display:block">${esc(r.note)}</div>${giftKassaHtml(r.gift)}`);
+      <div class="msg warn" style="display:block">${esc(r.note)}</div>`);
     bindPlace(r.place);
     return;
   }
@@ -2411,7 +2048,7 @@ function kassaFinal(r) {
   const visitOnly = r.kind === 'visit' || !r.percent;
   kassaResult(`${placeHtml(r.place)}<div class="card kres">${checkSvg('big')}<div class="who">${esc(r.name)}</div>${r.card ? `<div class="grp">Карта ${esc(r.card)}</div>` : ''}
     <div class="hero-num" id="kPct">${visitOnly ? 'Визит' : '−0%'}</div><div class="grp">${esc(r.group)}</div></div>
-    <div class="msg ${visitOnly ? 'warn' : 'ok'}" style="display:block">${esc(r.note)}</div>${giftKassaHtml(r.gift)}`);
+    <div class="msg ${visitOnly ? 'warn' : 'ok'}" style="display:block">${esc(r.note)}</div>`);
   bindPlace(r.place);
   if (!visitOnly) countTo($('kPct'), r.percent, '%', '−', 700);
 }
@@ -2435,7 +2072,7 @@ $('scanGuest').onclick = async () => {
       const pct = r.percent ? '−' + r.percent + '%' : '';
       kassaResult(`${placeHtml(r.place)}<div class="card kres preview"><div class="who">${esc(r.name)}</div>${r.card ? `<div class="grp">Карта ${esc(r.card)}</div>` : ''}
         <div class="hero-num">${pct ? esc(pct) : 'Без скидки'}</div><div class="grp">${esc(r.group)}</div>
-        <button class="btn big kapply" id="kApply">${pct ? 'Активировать скидку ' + esc(pct) : 'Засчитать визит'}</button></div>${giftKassaHtml(r.gift)}`);
+        <button class="btn big kapply" id="kApply">${pct ? 'Активировать скидку ' + esc(pct) : 'Засчитать визит'}</button></div>`);
       $('kApply').onclick = () => kassaApply(r.token, $('kApply'));
       bindPlace(r.place);
     } else kassaFinal(r); // повтор за день, день регистрации или старый сервер — сразу итог
@@ -2863,7 +2500,7 @@ function saveMe(m) {
   const c = m.card;
   const slim = { cashier: m.cashier ? { name: m.cashier.name, branch: m.cashier.branch } : null, admin: !!m.admin, wallet: !!m.wallet, walletApple: !!m.walletApple, adminNeedsPhone: !!m.adminNeedsPhone,
     card: { name: c.name, id: c.id, number: c.number || '', phoneVerified: !!c.phoneVerified, blocked: !!c.blocked, invited: !!c.invited, wallet: c.wallet || null, coupons: Array.isArray(c.coupons) ? c.coupons : [],
-      history: Array.isArray(c.history) ? c.history : [], gift: c.gift || null, giftAt: Date.now() } }; // подарок — чтобы блок был на экране сразу
+      history: Array.isArray(c.history) ? c.history : [] } };
   try { localStorage.setItem(CACHE, JSON.stringify(slim)); } catch {}
 }
 function readMe() {
@@ -2872,7 +2509,6 @@ function readMe() {
     const m = JSON.parse(localStorage.getItem(CACHE) || 'null');
     if (!m?.card) return null;
     m.card.coupons = (m.card.coupons || []).filter((x) => new Date(x.expires) > Date.now()); // истёкшие купоны из кэша не показываем
-    if (!m.card.gift || oralDay(m.card.giftAt || 0) !== oralDay(Date.now())) delete m.card.gift; // вчерашний подарок не показываем
     return m;
   } catch { return null; }
 }
@@ -2933,14 +2569,14 @@ else {
   load(); // сообщения бота забирает триггер раз в минуту — лишний запуск скрипта на каждое открытие карты не нужен
   freshCheck();
 }
-let touched = false; // человек уже что-то нажал (скан на кассе, подарок) — перезагрузка его не перебьёт
+let touched = false; // человек уже что-то нажал (скан на кассе) — перезагрузка его не перебьёт
 document.addEventListener('pointerdown', () => { touched = true; }, { capture: true, once: true });
 // Telegram держит старую карту в кэше до 10 минут после обновления — сверяем версию и один раз перезагружаемся на свежую
 function freshCheck() {
   const t0 = Date.now(), n = (v) => Number(String(v).replace(/\D/g, '')) || 0;
   fetch(location.pathname + '?fresh=' + t0, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
     const v = (/const APP_VERSION = '([^']+)'/.exec(t) || [])[1];
-    if (!v || n(v) <= n(APP_VERSION) || Date.now() - t0 > 8000 || touched || giftBusy) return; // уже что-то нажали — не перебиваем
+    if (!v || n(v) <= n(APP_VERSION) || Date.now() - t0 > 8000 || touched) return; // уже что-то нажали — не перебиваем
     const k = 'st_fresh_' + v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch { return; }
     const u = new URL(location.href); u.searchParams.set('v', v); location.replace(u.href);
   }).catch(() => {});
