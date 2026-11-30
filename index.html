@@ -255,6 +255,7 @@
   .wel { display: flex; align-items: center; gap: 14px; }
   .wel .pc { flex: 0 0 auto; font-size: 30px; font-weight: 700; letter-spacing: -.03em; color: var(--green); }
   .wel .left { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .kgift { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--orange) 16%, transparent); color: var(--text); font-weight: 600; font-size: 15px; }
   .code { font-size: 32px; font-weight: 700; margin: 18px 0 2px; font-variant-numeric: tabular-nums; display: flex; justify-content: center; gap: 4px; height: 40px; overflow: hidden; }
   .code .dg { display: inline-block; width: .66em; text-align: center; }
   .code .gap { width: 14px; }
@@ -767,7 +768,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v56';
+const APP_VERSION = 'v57';
 const API_URL = 'https://script.google.com/macros/s/AKfycbwHUjR5diBsaR-WgS7uByeIVrMMuYZatgERgAfs3fZ-6Jdqp1DYhAdyC1XFXidRSqBeWQ/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -1415,7 +1416,7 @@ function kassaFinal(r) {
   haptic('success');
   const visitOnly = r.kind === 'visit' || !r.percent;
   kassaResult(`${placeHtml(r.place)}<div class="card kres">${checkSvg('big')}<div class="who">${esc(r.name)}</div>${r.card ? `<div class="grp">Карта ${esc(r.card)}</div>` : ''}
-    <div class="hero-num" id="kPct">${visitOnly ? 'Визит' : '−0%'}</div><div class="grp">${esc(r.group)}</div></div>
+    <div class="hero-num" id="kPct">${visitOnly ? 'Визит' : '−0%'}</div><div class="grp">${esc(r.group)}</div>${r.gift ? `<div class="kgift">${esc(r.gift)}</div>` : ''}</div>
     <div class="msg ${visitOnly ? 'warn' : 'ok'}" style="display:block">${esc(r.note)}</div>`);
   bindPlace(r.place);
   if (!visitOnly) countTo($('kPct'), r.percent, '%', '−', 700);
@@ -1439,7 +1440,7 @@ $('scanGuest').onclick = async () => {
       tick();
       const pct = r.percent ? '−' + r.percent + '%' : '';
       kassaResult(`${placeHtml(r.place)}<div class="card kres preview"><div class="who">${esc(r.name)}</div>${r.card ? `<div class="grp">Карта ${esc(r.card)}</div>` : ''}
-        <div class="hero-num">${pct ? esc(pct) : 'Без скидки'}</div><div class="grp">${esc(r.group)}</div>
+        <div class="hero-num">${pct ? esc(pct) : 'Без скидки'}</div><div class="grp">${esc(r.group)}</div>${r.gift ? `<div class="kgift">${esc(r.gift)}</div>` : ''}
         <button class="btn big kapply" id="kApply">${pct ? 'Активировать скидку ' + esc(pct) : 'Засчитать визит'}</button></div>`);
       $('kApply').onclick = () => kassaApply(r.token, $('kApply'));
       bindPlace(r.place);
