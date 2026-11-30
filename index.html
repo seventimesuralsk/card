@@ -7,16 +7,12 @@
 <!-- соединение с Apps Script открываем заранее: первый запрос карты не ждёт DNS и TLS -->
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <!-- зима (25 ноября — 28 февраля по Уральску) включается до первой отрисовки, без мигания; ?season=winter|off — проверить -->
 <script>(function () { var q = new URLSearchParams(location.search).get('season'), d = new Date(Date.now() + 5 * 3600e3), m = d.getUTCMonth();
   if (q ? q === 'winter' : m === 11 || m === 0 || m === 1 || (m === 10 && d.getUTCDate() >= 25)) document.documentElement.classList.add('winter'); })();</script>
 <!-- qrcodejs 1.0.0 (тот же файл, что на cdnjs): со своего домена, не блокирует отрисовку -->
 <script src="qrcode.min.js" defer></script>
-<!-- шрифт не блокирует первую отрисовку: пока грузится, текст системным шрифтом -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root {
     --bg: #f5f5f7; --surface: #ffffff; --fill: #ececf0; --fill-2: #e3e3e8;
@@ -116,7 +112,7 @@
   .seg .ind { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; border-radius: 9px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); transition: transform .5s var(--spring), width .4s var(--ease); }
   html[data-theme="dark"] .seg .ind { background: var(--fill-2); }
   .seg button.active { font-weight: 600; }
-  #tabs { position: sticky; top: calc(8px + var(--top-safe)); z-index: 10; background: color-mix(in srgb, var(--fill) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  #tabs { position: sticky; top: calc(8px + var(--top-safe)); z-index: 10; background: color-mix(in srgb, var(--fill) 96%, var(--bg)); } /* без backdrop-filter: размытие над снегом тормозит слабые телефоны */
   .seg.small { margin: 8px 0 0; }
   .seg.small button { font-size: 13px; padding: 8px 2px; }
 
@@ -401,7 +397,7 @@
   .cross::after { transform: rotate(-45deg); }
 
   /* ── нижние листы ── */
-  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); z-index: 20; }
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); z-index: 20; }
   .scrim.open { opacity: 1; pointer-events: auto; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 480px; margin: 0 auto; background: var(--surface); border-radius: 26px 26px 0 0; padding: 12px 22px calc(26px + env(safe-area-inset-bottom)); transform: translateY(105%); visibility: hidden; transition: transform .55s var(--sheet), visibility 0s .55s; }
   .sheet.open { transform: none; visibility: visible; transition: transform .6s var(--sheet), visibility 0s; }
@@ -799,7 +795,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v65';
+const APP_VERSION = 'v66';
 const API_URL = 'https://script.google.com/macros/s/AKfycbwaX2SUuaHw84W3lkS23SZ1LmnmUQd2QfmLdx18cG27Zhku22kEmLHLiqMGKpdVpurS3Q/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -999,26 +995,32 @@ const STATUSES = {
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ══════════ Зима (класс winter ставит скрипт в <head>): снег идёт по всему экрану, у карты — снежная анимация для всех статусов ══════════
 const fxOf = (s) => WINTER ? 'snow' : STATUSES[s]?.fx || 'waves';
+// Слабый телефон или экономия трафика: меньше снега, 30 кадров/с — карта и касса не тормозят
+const LITE = (() => { try { const c = navigator.connection || {}; return (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 2 || !!c.saveData || /2g|3g/.test(c.effectiveType || ''); } catch { return false; } })();
 function startSnow() {
   if (!WINTER || $('snow')) return;
   const cv = document.createElement('canvas'); cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
-  const ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = [], last = 0, raf = 0;
+  const ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = [], last = 0, raf = 0, skip = false;
+  const spr = document.createElement('canvas'); spr.width = spr.height = 32; // одна мягкая снежинка — рисуем её копии
+  { const g = spr.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.55, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }
   const mk = (top) => { const big = Math.random() < .14; // крупные — ближе, прозрачнее: глубина
     return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: big ? 3.2 + Math.random() * 3 : 1 + Math.random() * 2, v: big ? 34 + Math.random() * 26 : 14 + Math.random() * 24,
       a: big ? .2 + Math.random() * .2 : .4 + Math.random() * .45, ph: Math.random() * 6.28, sw: 6 + Math.random() * 16 }; };
   let tt = 0;
-  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-    const n = Math.round(Math.min(130, W * H / 3600)); while (flakes.length < n) flakes.push(mk()); flakes.length = n; };
+  const size = () => { const d = LITE ? 1 : Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(LITE ? 45 : 90, W * H / (LITE ? 9000 : 4800))); while (flakes.length < n) flakes.push(mk()); flakes.length = n; };
   const draw = (t) => {
     raf = 0; if (document.hidden) return;
-    const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+    if (LITE && (skip = !skip)) { raf = requestAnimationFrame(draw); return; } // слабый телефон — каждый второй кадр
+    const dt = last ? Math.min(.08, (t - last) / 1000) : 0; last = t;
     tt += dt; const wind = 10 + Math.sin(tt * .13) * 14; // лёгкий ветер: снег то косит, то идёт прямо
     ctx.clearRect(0, 0, W, H);
     for (const f of flakes) {
       f.y += f.v * dt; f.x += wind * dt * (f.r / 3); f.ph += dt * .9;
       if (f.y - f.r > H) Object.assign(f, mk(true)); if (f.x > W + 20) f.x -= W + 40; else if (f.x < -20) f.x += W + 40;
-      ctx.fillStyle = `rgba(255,255,255,${f.a})`; ctx.beginPath(); ctx.arc(f.x + Math.sin(f.ph) * f.sw, f.y, f.r, 0, 6.283); ctx.fill();
+      const R = f.r * 1.6; ctx.globalAlpha = f.a; ctx.drawImage(spr, f.x + Math.sin(f.ph) * f.sw - R, f.y - R, R * 2, R * 2);
     }
+    ctx.globalAlpha = 1;
     if (!calm) raf = requestAnimationFrame(draw); // «уменьшить движение» — снег стоит
   };
   size(); addEventListener('resize', size);
@@ -1176,8 +1178,8 @@ async function api(action, data = {}) {
   // text/plain — без CORS-предзапроса, Apps Script такое принимает
   const body = JSON.stringify({ action, initData: tg?.initData || '', ...data });
   for (let i = 1; ; i++) {
-    const ctl = read && window.AbortController ? new AbortController() : null;
-    const timer = ctl ? setTimeout(() => ctl.abort(), 20000) : 0; // зависший запрос не держит экран вечно
+    const ctl = window.AbortController ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), read ? 20000 : 30000) : 0; // зависший запрос не держит экран вечно (действия — тоже)
     let j;
     try {
       const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, signal: ctl?.signal });
@@ -1340,6 +1342,8 @@ function showNotice(n) {
 const STALE_GRACE = 40000;
 function startCode() { if (!codeOn) { codeOn = true; refreshCode(); } }
 function stopCode() { codeOn = false; clearTimeout(codeTimer); codeTimer = 0; }
+const QR_KEY = 'st_qr_' + (tg?.initDataUnsafe?.user?.id || '');
+function cachedQr() { try { const q = JSON.parse(localStorage.getItem(QR_KEY) || 'null'); const left = q ? Math.floor((q.exp - Date.now()) / 1000) : 0; return left >= 4 ? { ok: true, code: q.code, qr: q.qr, secondsLeft: left } : null; } catch { return null; } }
 async function refreshCode(pre) { // pre — код уже пришёл в другом ответе (например, вместе с сохранением дня рождения)
   clearTimeout(codeTimer); codeTimer = 0;
   if (!codeOn || codeBusy || (document.hidden && !pre)) return;
@@ -1359,6 +1363,7 @@ async function refreshCode(pre) { // pre — код уже пришёл в др�
     if (!qrObj) qrObj = await makeQr($('qr'), r.qr);
     else if (r.qr !== lastQr) { const w = $('qrWrap'), obj = qrObj; w.classList.add('swap'); setTimeout(() => { obj.makeCode(r.qr); w.classList.remove('swap'); }, 450); }
     lastQr = r.qr; codeFails = 0;
+    try { localStorage.setItem(QR_KEY, JSON.stringify({ code: r.code, qr: r.qr, exp: Date.now() + (Math.max(1, Number(r.secondsLeft) || 30)) * 1000 })); } catch {}
     const left = Math.max(1, Number(r.secondsLeft) || 30);
     codeExp = Date.now() + left * 1000;
     $('qrWrap').classList.remove('stale'); $('qrErr').classList.add('hidden');
@@ -1994,7 +1999,7 @@ async function load(pre) {
     me = pre || await api('me');
     meFresh = true; loadTry = 0; saveMe(me);
     renderMe();
-    if (me.card.phoneVerified && me.card.bday !== '') startCode(); else stopCode(); // QR — только после номера и дня рождения
+    if (me.card.phoneVerified && me.card.bday !== '') { if (me.code && !codeOn) { codeOn = true; refreshCode(me.code); } else startCode(); } else stopCode(); // QR — только после номера и дня рождения; код может прийти прямо с профилем
     const inv = me.invite;
     if (inv?.needPhone) show($('inviteMsg'), 'Подтвердите номер телефона ниже — приглашение сработает сразу после этого.', 'warn');
     else if (inv && !inviteDone) {
@@ -2023,19 +2028,19 @@ else {
   const cached = readMe();
   if (cached) {
     me = cached; renderMe();
-    if (me.card.phoneVerified && !me.card.blocked && me.card.bday !== '') startCode(); // код просим сразу, параллельно с профилем: QR на экране на целый запрос раньше
+    if (me.card.phoneVerified && !me.card.blocked && me.card.bday !== '') { const q = cachedQr(); if (q) { codeOn = true; refreshCode(q); } else startCode(); } // QR ещё действует — сразу на экран; иначе просим, параллельно с профилем: QR на экране на целый запрос раньше
   }
   load(); // сообщения бота забирает триггер раз в минуту — лишний запуск скрипта на каждое открытие карты не нужен
-  freshCheck();
+  setTimeout(freshCheck, 5000); // сначала карта и QR, потом — проверка версии
 }
 let touched = false; // человек уже что-то нажал (скан на кассе) — перезагрузка его не перебьёт
 document.addEventListener('pointerdown', () => { touched = true; }, { capture: true, once: true });
 // Telegram держит старую карту в кэше до 10 минут после обновления — сверяем версию и один раз перезагружаемся на свежую
 function freshCheck() {
   const t0 = Date.now(), n = (v) => Number(String(v).replace(/\D/g, '')) || 0;
-  fetch(location.pathname + '?fresh=' + t0, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
+  fetch(location.pathname, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
     const v = (/const APP_VERSION = '([^']+)'/.exec(t) || [])[1];
-    if (!v || n(v) <= n(APP_VERSION) || Date.now() - t0 > 8000 || touched) return; // уже что-то нажали — не перебиваем
+    if (!v || n(v) <= n(APP_VERSION) || Date.now() - t0 > 15000 || touched) return; // уже что-то нажали — не перебиваем
     const k = 'st_fresh_' + v; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch { return; }
     const u = new URL(location.href); u.searchParams.set('v', v); location.replace(u.href);
   }).catch(() => {});
