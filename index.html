@@ -395,7 +395,7 @@
   .heart { position: relative; width: 78px; height: 78px; display: block; color: var(--heart); filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--heart) 45%, transparent)); }
   .ripple { display: none; }
   .sheet .headline { font-size: 30px; font-weight: 700; letter-spacing: -.03em; text-align: center; margin: 0; }
-  .sheet .lead { text-align: center; color: var(--text-2); font-size: 16px; margin: 8px 8px 0; }
+  .sheet .lead { text-align: center; color: var(--text-2); font-size: 16px; margin: 8px 8px 0; white-space: pre-line; }
   .sheet .pct { text-align: center; font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 700; letter-spacing: -.045em; margin: 14px 0 0; line-height: 1; }
 
   /* ── скелет загрузки ── */
@@ -768,7 +768,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v59';
+const APP_VERSION = 'v60';
 const API_URL = 'https://script.google.com/macros/s/AKfycbwPO2hMXXRv7cuUa5UR9g1giqXjnufPPaOfF7hfWLulyIPugFpBQT9CC3kbo_7JO-zQbA/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -1029,6 +1029,19 @@ function paintHello() {
   h.innerHTML = `<span class="vname">${esc((k ? k.name : c.name) || 'Гость')}</span>` + (ok ? `<button class="vbadge" id="vBadge" aria-label="Что значит галочка">${BADGE}</button>` : '')
     + (k ? `<div class="muted" id="kBranch" style="font-size:15px;font-weight:400;letter-spacing:0">${esc(br)}</div>` : '')
     + (ok && since && !k ? `<div class="since">Фанат Seven Times · ${w ? 'с нами ' + w : 'с нами с сегодняшнего дня'}</div>` : '');
+}
+// День рождения: каждый раз, когда гость открывает карту в свой день, — поздравление от команды (сервер ставит bdayNow)
+let bdShown = false;
+function birthdayHello() {
+  const c = me?.card; if (bdShown || !c?.bdayNow) return; bdShown = true;
+  const nm = String(c.name || '').trim().split(/\s+/)[0];
+  const text = 'Команда Seven Times поздравляет вас с днём рождения! Пусть этот год будет смелым и счастливым — у вас всё получится ✨' +
+    (c.bdayGift ? `\n\nСегодня от нас — десерт-комплимент и скидка ${c.bdayGift.percent}% на чек. Покажите QR на кассе.` : '');
+  const tryShow = (n) => { // открыт другой лист (поздравление со скидкой) — дождёмся, пока закроют
+    if (document.querySelector('.sheet.open')) { if (n < 40) setTimeout(() => tryShow(n + 1), 1500); return; }
+    congrats({ heart: true, title: `С днём рождения${nm ? ', ' + nm : ''}! 🎂`, text });
+  };
+  setTimeout(() => tryShow(0), 600);
 }
 function paintDay() {
   $('today').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1889,6 +1902,7 @@ let painted = false;
 function renderMe() {
   $('loader').classList.add('hidden'); $('failBox').classList.add('hidden');
   paintHello();
+  birthdayHello();
   if (me.adminNeedsPhone) $('phoneText').textContent = 'Подтвердите номер — откроются карта, QR и рабочие вкладки (касса, админка). Без номера они не работают.';
   renderCard(me.card);
   if (!painted) { enter($('guest')); painted = true; }
