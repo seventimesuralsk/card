@@ -77,6 +77,22 @@
   .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); min-height: 18px; }
   .brand { font-size: 13px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--text-2); }
   .hello { font-size: 28px; font-weight: 700; letter-spacing: -.025em; margin-top: 2px; line-height: 1.15; }
+  /* имя гостя + синяя галочка; под ним — «Фанат Seven Times · с нами …» */
+  .vname { display: inline; }
+  .vbadge { display: inline-flex; vertical-align: -3px; width: 26px; height: 26px; margin-left: 6px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .vbadge svg { width: 100%; height: 100%; display: block; }
+  .since { margin-top: 6px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--text-2); }
+  /* страница галочки — отдельный экран поверх всего */
+  .vpage { position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow-y: auto; padding: 18px 20px calc(30px + env(safe-area-inset-bottom)); }
+  html.winter .vpage { background: radial-gradient(900px 500px at 50% -120px, rgba(80,140,230,.34), transparent 70%) no-repeat, var(--bg); }
+  .vpage .in { max-width: 440px; margin: 0 auto; text-align: center; }
+  .vpage .back { display: block; text-align: left; margin-bottom: 26px; }
+  .vbig { width: 112px; height: 112px; margin: 14px auto 22px; filter: drop-shadow(0 10px 30px rgba(69,165,245,.45)); }
+  .vbig svg { width: 100%; height: 100%; display: block; }
+  .vpage h2 { font-size: 28px; font-weight: 700; letter-spacing: -.025em; margin: 0 0 12px; }
+  .vpage .lead { color: var(--text-2); font-size: 16px; line-height: 1.5; margin: 0 4px; }
+  .vfacts { margin: 24px 0 8px; text-align: left; }
+  .vfacts .li { padding: 14px 16px; }
 
   /* ── сегменты (вкладки, категории) ── */
   .seg { position: relative; display: flex; background: var(--fill); border-radius: 12px; padding: 3px; margin-bottom: 18px; }
@@ -718,6 +734,20 @@
 </main>
 
 <!-- нижние листы -->
+<div class="vpage hidden" id="vPage" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+  <div class="in">
+    <button class="back" id="vBack">Карта</button>
+    <div class="vbig"><svg viewBox='0 0 100 100' aria-hidden='true'><polygon points='50.0,0.0 60.6,10.4 75.0,6.7 79.0,21.0 93.3,25.0 89.6,39.4 100.0,50.0 89.6,60.6 93.3,75.0 79.0,79.0 75.0,93.3 60.6,89.6 50.0,100.0 39.4,89.6 25.0,93.3 21.0,79.0 6.7,75.0 10.4,60.6 0.0,50.0 10.4,39.4 6.7,25.0 21.0,21.0 25.0,6.7 39.4,10.4' fill='#45a5f5'/><path d='M31 51l13 13 26-26' fill='none' stroke='#fff' stroke-width='8.5' stroke-linecap='square'/></svg></div>
+    <h2 id="vTitle">Галочка Seven Times</h2>
+    <p class="lead">Она есть только у наших гостей. Галочка значит: карта именная, номер телефона подтверждён — эта карта ваша и только ваша.</p>
+    <div class="card vfacts">
+      <div class="li"><span class="grow"><b id="vName"></b><span class="sub">Гость Seven Times</span></span></div>
+      <div class="li" id="vSinceRow"><span class="grow"><b id="vSince"></b><span class="sub" id="vSinceSub"></span></span></div>
+    </div>
+    <p class="lead" style="margin-top:14px">Спасибо, что вы с нами ❤️</p>
+    <button class="btn big" id="vOk" style="margin-top:22px">Понятно</button>
+  </div>
+</div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="congrats">
   <div class="grab"></div>
@@ -737,7 +767,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v54';
+const APP_VERSION = 'v55';
 const API_URL = 'https://script.google.com/macros/s/AKfycbyESG3-7usokAbxpAR-UGiAdzXkZqcaB4rB9MjEYrETJG42QWABRuqC1uSHCqZi-IXC2A/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -973,13 +1003,50 @@ function paintStatus(s) {
   if (typeof refreshWalletBtn === 'function' && me) refreshWalletBtn();
 }
 paintStatus((() => { try { return localStorage.getItem('card_status'); } catch { return ''; } })() || 'classic');
-// Обращение по времени суток, по Уральску: утро 5–12, день 12–18, вечер 18–23, ночь 23–5.
-// Карта висит открытой или вернулась из фона — дата и приветствие обновляются сами
-const greet = () => { const h = new Date(Date.now() + 5 * 3600e3).getUTCHours(); return h >= 5 && h < 12 ? 'Доброе утро' : h >= 12 && h < 18 ? 'Добрый день' : h >= 18 && h < 23 ? 'Добрый вечер' : 'Доброй ночи'; };
+// Шапка гостя: имя и синяя галочка (у каждого с подтверждённым номером), под ним — «Фанат Seven Times · с нами …».
+// Что значит галочка — только на её отдельной странице (нажать на галочку)
+const BADGE = "<svg viewBox='0 0 100 100' aria-hidden='true'><polygon points='50.0,0.0 60.6,10.4 75.0,6.7 79.0,21.0 93.3,25.0 89.6,39.4 100.0,50.0 89.6,60.6 93.3,75.0 79.0,79.0 75.0,93.3 60.6,89.6 50.0,100.0 39.4,89.6 25.0,93.3 21.0,79.0 6.7,75.0 10.4,60.6 0.0,50.0 10.4,39.4 6.7,25.0 21.0,21.0 25.0,6.7 39.4,10.4' fill='#45a5f5'/><path d='M31 51l13 13 26-26' fill='none' stroke='#fff' stroke-width='8.5' stroke-linecap='square'/></svg>";
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
+const uralDate = (ts) => new Date(ts + 5 * 3600e3); // календарь по Уральску
+function withUs(since) { // «2 месяца 5 дней», «1 год 3 месяца», «12 дней»; в первый день — null
+  const a = uralDate(since), b = uralDate(Date.now());
+  let y = b.getUTCFullYear() - a.getUTCFullYear(), m = b.getUTCMonth() - a.getUTCMonth(), d = b.getUTCDate() - a.getUTCDate();
+  if (d < 0) { m--; d += new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), 0)).getUTCDate(); }
+  if (m < 0) { y--; m += 12; }
+  const parts = [];
+  if (y) parts.push(y + ' ' + plural(y, 'год', 'года', 'лет'));
+  if (m) parts.push(m + ' ' + plural(m, 'месяц', 'месяца', 'месяцев'));
+  if (d && !y) parts.push(d + ' ' + plural(d, 'день', 'дня', 'дней'));
+  return parts.length ? parts.join(' ') : null;
+}
+function paintHello() {
+  const h = $('hello');
+  if (!me?.card || me.cashier) return;
+  const c = me.card, ok = c.phoneVerified && !c.blocked, since = Number(c.since) || 0, w = since ? withUs(since) : null;
+  h.innerHTML = `<span class="vname">${esc(c.name || 'Гость')}</span>` + (ok ? `<button class="vbadge" id="vBadge" aria-label="Что значит галочка">${BADGE}</button>` : '')
+    + (ok && since ? `<div class="since">Фанат Seven Times · ${w ? 'с нами ' + w : 'с нами с сегодняшнего дня'}</div>` : '');
+}
 function paintDay() {
   $('today').textContent = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-  if (me?.card && !me.cashier) $('hello').textContent = `${greet()}, ${me.card.name || 'гость'}`;
+  paintHello(); // стаж «с нами …» растёт сам, даже если карта висит открытой
 }
+function openBadge() {
+  const c = me?.card || {}, since = Number(c.since) || 0, w = since ? withUs(since) : null;
+  $('vName').textContent = c.name || 'Гость';
+  $('vSinceRow').classList.toggle('hidden', !since);
+  if (since) { $('vSince').textContent = w ? 'С нами ' + w : 'С нами с сегодняшнего дня';
+    $('vSinceSub').textContent = 'с ' + uralDate(since).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+  $('vPage').classList.remove('hidden'); document.body.style.overflow = 'hidden'; tick();
+  try { tg?.BackButton?.show(); } catch {}
+}
+function closeBadge() {
+  if ($('vPage').classList.contains('hidden')) return false;
+  $('vPage').classList.add('hidden'); document.body.style.overflow = '';
+  if (!curPage) try { tg?.BackButton?.hide(); } catch {}
+  return true;
+}
+$('hello').addEventListener('click', (e) => { if (e.target.closest('#vBadge')) openBadge(); });
+$('vBack').onclick = closeBadge; $('vOk').onclick = closeBadge;
 paintDay(); setInterval(paintDay, 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) paintDay(); });
 
 
@@ -1426,7 +1493,7 @@ function closePage() {
   curPage = null; window.scrollTo(0, 0);
   try { tg?.BackButton?.hide(); } catch {}
 }
-tg?.BackButton?.onClick?.(() => { if (document.querySelector('.sheet.open')) return $('scrim').onclick(); closePage(); }); // «Назад» сначала закрывает открытый лист
+tg?.BackButton?.onClick?.(() => { if (document.querySelector('.sheet.open')) return $('scrim').onclick(); if (closeBadge()) return; closePage(); }); // «Назад» сначала закрывает открытый лист
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]'); if (g) return openPage(g.dataset.go);
   if (e.target.closest('[data-back]')) closePage();
@@ -1801,7 +1868,7 @@ function saveMe(m) {
   const c = m.card;
   const slim = { cashier: m.cashier ? { name: m.cashier.name, branch: m.cashier.branch } : null, admin: !!m.admin, wallet: !!m.wallet, walletApple: !!m.walletApple, adminNeedsPhone: !!m.adminNeedsPhone,
     card: { name: c.name, id: c.id, number: c.number || '', phoneVerified: !!c.phoneVerified, blocked: !!c.blocked, invited: !!c.invited, wallet: c.wallet || null, coupons: Array.isArray(c.coupons) ? c.coupons : [],
-      history: Array.isArray(c.history) ? c.history : [] } };
+      history: Array.isArray(c.history) ? c.history : [], since: Number(c.since) || 0 } };
   try { localStorage.setItem(CACHE, JSON.stringify(slim)); } catch {}
 }
 function readMe() {
@@ -1817,7 +1884,7 @@ function readMe() {
 let painted = false;
 function renderMe() {
   $('loader').classList.add('hidden'); $('failBox').classList.add('hidden');
-  $('hello').textContent = me.cashier ? me.cashier.name : `${greet()}, ${me.card.name || 'гость'}`;
+  if (me.cashier) $('hello').textContent = me.cashier.name; else paintHello();
   if (me.cashier) $('hello').insertAdjacentHTML('beforeend', `<div class="muted" id="kBranch" style="font-size:15px;font-weight:400;letter-spacing:0">${esc(me.cashier.branch)}</div>`);
   if (me.adminNeedsPhone) $('phoneText').textContent = 'Подтвердите номер — откроются карта, QR и рабочие вкладки (касса, админка). Без номера они не работают.';
   renderCard(me.card);
