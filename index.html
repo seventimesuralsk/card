@@ -104,6 +104,8 @@
   .bdgate .lead { color: var(--text-2); font-size: 16px; line-height: 1.5; margin: 0 4px 22px; }
   .bd-row { display: flex; gap: 10px; }
   .bd-row select { flex: 1; }
+  .bdg-hint { margin: 12px 0 0; font-size: 13px; color: var(--text-3); }
+  .bdgate .btn { margin-top: 10px; }
   .bdg-why { margin-top: 22px; text-align: left; color: var(--text-2); font-size: 14px; line-height: 1.5; }
   .bdg-why summary { cursor: pointer; color: var(--sysblue); text-align: center; list-style: none; }
   .bdg-why p { margin: 10px 4px 0; }
@@ -770,6 +772,7 @@
     <h2 id="bdgTitle">Когда у вас день рождения?</h2>
     <p class="lead">Укажите реальную дату — в ваш день рождения Seven Times дарит подарок: скидку и десерт-комплимент 🎁</p>
     <div class="bd-row"><select id="bdDay" aria-label="День"><option value="">День</option></select><select id="bdMonth" aria-label="Месяц"><option value="">Месяц</option></select></div>
+    <p class="bdg-hint">Проверьте дату — изменить её потом нельзя</p>
     <button class="btn big" id="bdSave">Сохранить</button>
     <div class="msg" id="bdMsg"></div>
     <details class="bdg-why"><summary>Зачем это нужно?</summary>
@@ -796,7 +799,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v64';
+const APP_VERSION = 'v65';
 const API_URL = 'https://script.google.com/macros/s/AKfycbwaX2SUuaHw84W3lkS23SZ1LmnmUQd2QfmLdx18cG27Zhku22kEmLHLiqMGKpdVpurS3Q/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -1057,8 +1060,9 @@ const MON = ['января', 'февраля', 'марта', 'апреля', 'м
 const bdayText = (b) => { const m = /^(\d{2})\.(\d{2})$/.exec(String(b || '')); return m ? +m[1] + ' ' + MON[+m[2] - 1] : ''; };
 // ══ День рождения — обязательно, первым окном, у всех: гости, кассиры, сотрудники, админы. Один раз, изменить нельзя ══
 // bday === '' — сервер говорит «даты нет»; undefined — старый сервер, окно не показываем
+let meFresh = false; // окно дня рождения — только по свежему ответу сервера: по старым сохранённым данным оно могло бы мигнуть
 function bdayGate() {
-  const need = !!(me?.card && me.card.bday === '');
+  const need = !!(meFresh && me?.card && me.card.bday === '');
   $('bdGate').classList.toggle('hidden', !need);
   document.body.style.overflow = need ? 'hidden' : '';
   if (need) try { tg?.BackButton?.hide(); } catch {}
@@ -1110,14 +1114,26 @@ function closeBadge() {
 }
 for (let i = 1; i <= 31; i++) $('bdDay').insertAdjacentHTML('beforeend', `<option value="${i}">${i}</option>`);
 MON.forEach((m, i) => $('bdMonth').insertAdjacentHTML('beforeend', `<option value="${i + 1}">${m}</option>`));
+const bdPick = () => { const d = +$('bdDay').value, m = +$('bdMonth').value; return d && m ? { d, m } : null; };
+const bdLabel = () => { const p = bdPick(); $('bdSave').textContent = p ? `Сохранить — ${p.d} ${MON[p.m - 1]}` : 'Сохранить'; $('bdMsg').className = 'msg'; };
+$('bdDay').onchange = bdLabel; $('bdMonth').onchange = bdLabel;
+let bdBusy = false;
 $('bdSave').onclick = async () => {
-  const d = +$('bdDay').value, m = +$('bdMonth').value;
-  if (!d || !m) return show($('bdMsg'), 'Выберите день и месяц');
-  if (!(await ask(`Ваш день рождения — ${d} ${MON[m - 1]}? Изменить потом нельзя.`))) return;
-  $('bdSave').disabled = true;
-  try { const r = await api('setBirthday', { day: d, month: m }); me.card = Object.assign(me.card, r.card); saveMe(me); renderMe(); haptic('success'); if (me.card.phoneVerified && !me.card.blocked) startCode(); }
-  catch (e) { show($('bdMsg'), e.message); }
-  $('bdSave').disabled = false;
+  const p = bdPick(); if (bdBusy) return;
+  if (!p) return show($('bdMsg'), 'Выберите день и месяц');
+  if (p.d > [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][p.m - 1]) return show($('bdMsg'), `В ${['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'][p.m - 1]} нет ${p.d}-го числа`);
+  bdBusy = true; haptic('success');
+  const bday = String(p.d).padStart(2, '0') + '.' + String(p.m).padStart(2, '0');
+  me.card.bday = bday; bdayGate(); paintHello(); // окно закрывается сразу — сервер дописывает в фоне
+  try {
+    const r = await api('setBirthday', { day: p.d, month: p.m });
+    me.card = Object.assign(me.card, r.card); saveMe(me); renderMe();
+    if (me.card.phoneVerified && !me.card.blocked) { stopCode(); codeOn = true; if (r.code) refreshCode(r.code); else refreshCode(); } // QR — из этого же ответа
+  } catch (e) {
+    if (/уже указан/.test(e.message)) { load(); } // дата уже есть на сервере (например, из Telegram) — просто подтянем профиль
+    else { me.card.bday = ''; bdayGate(); paintHello(); show($('bdMsg'), e.message === NET_ERR ? 'Нет связи — проверьте интернет и нажмите ещё раз' : e.message); }
+  }
+  bdBusy = false;
 };
 $('hello').addEventListener('click', (e) => { if (e.target.closest('#vBadge')) openBadge(); });
 $('vBack').onclick = closeBadge; $('vOk').onclick = closeBadge;
@@ -1324,13 +1340,13 @@ function showNotice(n) {
 const STALE_GRACE = 40000;
 function startCode() { if (!codeOn) { codeOn = true; refreshCode(); } }
 function stopCode() { codeOn = false; clearTimeout(codeTimer); codeTimer = 0; }
-async function refreshCode() {
+async function refreshCode(pre) { // pre — код уже пришёл в другом ответе (например, вместе с сохранением дня рождения)
   clearTimeout(codeTimer); codeTimer = 0;
-  if (!codeOn || codeBusy || document.hidden) return;
+  if (!codeOn || codeBusy || (document.hidden && !pre)) return;
   codeBusy = true;
   let next;
   try {
-    const r = await api('code');
+    const r = pre || await api('code');
     if (r.card && me) {
       // карта менялась на сервере (скан на кассе, блокировка) — подтягиваем полный профиль: «Мои визиты» обновятся сразу
       const changed = !!(r.card.rev && me.card.rev && r.card.rev !== me.card.rev);
@@ -1976,7 +1992,7 @@ let loadTry = 0, inviteDone = false;
 async function load(pre) {
   try {
     me = pre || await api('me');
-    loadTry = 0; saveMe(me);
+    meFresh = true; loadTry = 0; saveMe(me);
     renderMe();
     if (me.card.phoneVerified && me.card.bday !== '') startCode(); else stopCode(); // QR — только после номера и дня рождения
     const inv = me.invite;
