@@ -789,7 +789,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v70';
+const APP_VERSION = 'v71';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzJOnwArea3b7FseREPNYSBw24AzMCAMYORExj0xEDzX8GouvIoHD6jql5Or6HwFAFG8Q/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -1247,7 +1247,7 @@ function renderCard(c) {
   document.querySelector('.stage').classList.toggle('hidden', !ok); // пока номер не подтверждён — карты не видно
   if (c.status) { paintStatus(c.status); try { localStorage.setItem('card_status', c.status); } catch {} }
   $('cardName').textContent = latin(c.name || 'Guest');
-  $('cardNo').textContent = ok ? fmtCardNo(c.number || c.id) : '';
+  $('cardNo').textContent = ok ? fmtCardNo(cardStatus === 'owner' ? '4400000000000000' : c.number || c.id) : ''; // основатели — особый номер 4400 0000 0000 0000
   $('cardNoLabel').classList.toggle('hidden', !ok);
   $('cardState').classList.toggle('hidden', ok && !blocked);
   $('cardState').innerHTML = `<span class="dot off"></span>${blocked ? 'Заблокирована' : 'Не активна'}`;
