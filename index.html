@@ -50,7 +50,7 @@
   .icicles { display: none; position: absolute; left: 0; right: 0; top: 0; height: 50px; z-index: 5; pointer-events: none; overflow: hidden;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='50' viewBox='0 0 180 50'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2faff' stop-opacity='.97'/%3E%3Cstop offset='1' stop-color='%239fd2ff' stop-opacity='.35'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23cfe8ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3.5 6Q6.7 19.2 8 30Q9.3 19.2 12.5 6Z' fill='url(%23g)'/%3E%3Cpath d='M6.0 8 L7.7 27' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M19.0 6Q21.1 12.1 22 17Q22.9 12.1 25.0 6Z' fill='url(%23g)'/%3E%3Cpath d='M20.7 8 L21.7 14' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M30.5 6Q34.4 28.0 36 46Q37.6 28.0 41.5 6Z' fill='url(%23g)'/%3E%3Cpath d='M33.6 8 L35.7 43' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M48.5 6Q51.0 15.4 52 23Q53.0 15.4 55.5 6Z' fill='url(%23g)'/%3E%3Cpath d='M50.5 8 L51.7 20' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M61.0 6Q65.2 30.2 67 50Q68.8 30.2 73.0 6Z' fill='url(%23g)'/%3E%3Cpath d='M64.4 8 L66.7 47' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M80.0 6Q82.1 13.2 83 19Q83.9 13.2 86.0 6Z' fill='url(%23g)'/%3E%3Cpath d='M81.7 8 L82.7 16' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M92.0 6Q95.5 23.1 97 37Q98.5 23.1 102.0 6Z' fill='url(%23g)'/%3E%3Cpath d='M94.8 8 L96.7 34' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M109.5 6Q112.0 16.5 113 25Q114.0 16.5 116.5 6Z' fill='url(%23g)'/%3E%3Cpath d='M111.5 8 L112.7 22' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M122.5 6Q126.3 28.6 128 47Q129.7 28.6 133.5 6Z' fill='url(%23g)'/%3E%3Cpath d='M125.6 8 L127.7 44' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M142.0 6Q144.1 14.2 145 21Q145.9 14.2 148.0 6Z' fill='url(%23g)'/%3E%3Cpath d='M143.7 8 L144.7 18' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M154.0 6Q157.5 24.2 159 39Q160.5 24.2 164.0 6Z' fill='url(%23g)'/%3E%3Cpath d='M156.8 8 L158.7 36' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M169.0 6Q171.1 12.6 172 18Q172.9 12.6 175.0 6Z' fill='url(%23g)'/%3E%3Cpath d='M170.7 8 L171.7 15' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M0 0H180V8C172 11 165 7 157 9C148 12 141 7 132 9C123 11 116 6 107 9C98 12 90 7 82 9C73 11 66 7 57 9C48 12 41 7 32 9C23 11 15 7 8 9C4 10 2 9 0 8Z' fill='url(%23b)'/%3E%3C/svg%3E") repeat-x 0 0 / 180px 50px; filter: drop-shadow(0 4px 6px rgba(120,180,255,.25)); }
   html.winter .icicles { display: block; }
-  html.winter main { padding-top: 52px; }
+  html.winter main { padding-top: calc(52px + var(--top-safe)); }
   .wallet .snowcap { display: none; position: absolute; left: 0; right: 0; top: 0; height: 32px; pointer-events: none; z-index: 3;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='32' viewBox='0 0 120 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2faff' stop-opacity='.97'/%3E%3Cstop offset='1' stop-color='%239fd2ff' stop-opacity='.35'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1.0 12Q3.8 20.2 5 27Q6.2 20.2 9.0 12Z' fill='url(%23g)'/%3E%3Cpath d='M3.2 14 L4.7 24' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M18.5 8Q20.2 13.5 21 18Q21.8 13.5 23.5 8Z' fill='url(%23g)'/%3E%3Cpath d='M19.9 10 L20.7 15' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M34.0 13Q36.8 21.8 38 29Q39.2 21.8 42.0 13Z' fill='url(%23g)'/%3E%3Cpath d='M36.2 15 L37.7 26' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M51.0 10Q53.1 15.5 54 20Q54.9 15.5 57.0 10Z' fill='url(%23g)'/%3E%3Cpath d='M52.7 12 L53.7 17' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M65.5 15Q68.7 23.8 70 31Q71.3 23.8 74.5 15Z' fill='url(%23g)'/%3E%3Cpath d='M68.0 17 L69.7 28' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M85.5 9Q87.2 14.5 88 19Q88.8 14.5 90.5 9Z' fill='url(%23g)'/%3E%3Cpath d='M86.9 11 L87.7 16' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M100.0 14Q102.8 21.7 104 28Q105.2 21.7 108.0 14Z' fill='url(%23g)'/%3E%3Cpath d='M102.2 16 L103.7 25' stroke='%23fff' stroke-opacity='.75' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M0 0H120V12C112 12 110 17 104 17C97 17 96 11 88 11C80 11 79 18 70 18C62 18 61 12 54 12C47 12 45 16 38 16C30 16 29 10 21 10C13 10 10 15 5 15C2 15 1 12 0 12Z' fill='%23fff'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 32px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.22)); }
   html.winter .wallet .snowcap { display: block; }
@@ -69,7 +69,9 @@
   html, body { margin: 0; background: var(--bg); color: var(--text); }
   body { background-image: radial-gradient(900px 380px at 50% -160px, color-mix(in srgb, var(--text) 6%, transparent), transparent 70%); background-repeat: no-repeat; min-height: 100vh; }
   body { font: 400 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: -.01em; }
-  main { max-width: 480px; margin: 0 auto; padding: 20px 16px calc(40px + env(safe-area-inset-bottom)); }
+  /* полный экран Telegram: сверху — системная строка и кнопки Telegram; Telegram сам задаёт эти отступы */
+  :root { --top-safe: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); }
+  main { max-width: 480px; margin: 0 auto; padding: calc(20px + var(--top-safe)) 16px calc(40px + env(safe-area-inset-bottom)); }
   .hidden { display: none !important; }
 
   /* ── шапка ── */
@@ -83,7 +85,7 @@
   .vbadge svg { width: 100%; height: 100%; display: block; }
   .since { margin-top: 6px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--text-2); }
   /* страница галочки — отдельный экран поверх всего */
-  .vpage { position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow-y: auto; padding: 18px 20px calc(30px + env(safe-area-inset-bottom)); }
+  .vpage { position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow-y: auto; padding: calc(18px + var(--top-safe)) 20px calc(30px + env(safe-area-inset-bottom)); }
   html.winter .vpage { background: radial-gradient(900px 500px at 50% -120px, rgba(80,140,230,.34), transparent 70%) no-repeat, var(--bg); }
   .vpage .in { max-width: 440px; margin: 0 auto; text-align: center; }
   .vpage .back { display: block; text-align: left; margin-bottom: 26px; }
@@ -94,7 +96,7 @@
   .vfacts { margin: 24px 0 8px; text-align: left; }
   .vfacts .li { padding: 14px 16px; }
   /* окно «Когда у вас день рождения?» — поверх всего, закрыть нельзя, пока дата не указана */
-  .bdgate { position: fixed; inset: 0; z-index: 40; background: var(--bg); overflow-y: auto; padding: 60px 20px calc(30px + env(safe-area-inset-bottom)); }
+  .bdgate { position: fixed; inset: 0; z-index: 40; background: var(--bg); overflow-y: auto; padding: calc(60px + var(--top-safe)) 20px calc(30px + env(safe-area-inset-bottom)); }
   html.winter .bdgate { background: radial-gradient(900px 500px at 50% -120px, rgba(80,140,230,.34), transparent 70%) no-repeat, var(--bg); }
   .bdgate .in { max-width: 420px; margin: 0 auto; text-align: center; }
   .bdg-ico { font-size: 64px; line-height: 1; margin: 10px 0 18px; }
@@ -112,7 +114,7 @@
   .seg .ind { position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; border-radius: 9px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); transition: transform .5s var(--spring), width .4s var(--ease); }
   html[data-theme="dark"] .seg .ind { background: var(--fill-2); }
   .seg button.active { font-weight: 600; }
-  #tabs { position: sticky; top: 8px; z-index: 10; background: color-mix(in srgb, var(--fill) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  #tabs { position: sticky; top: calc(8px + var(--top-safe)); z-index: 10; background: color-mix(in srgb, var(--fill) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
   .seg.small { margin: 8px 0 0; }
   .seg.small button { font-size: 13px; padding: 8px 2px; }
 
@@ -794,12 +796,17 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v63';
+const APP_VERSION = 'v64';
 const API_URL = 'https://script.google.com/macros/s/AKfycbwaX2SUuaHw84W3lkS23SZ1LmnmUQd2QfmLdx18cG27Zhku22kEmLHLiqMGKpdVpurS3Q/exec';
 
 const tg = window.Telegram?.WebApp;
 let curTab = 'card', walletKind = '', me = null;
 tg?.ready(); tg?.expand();
+// Полный экран на телефоне: шапки Telegram с названием и «⋮» больше нет — карта на весь экран, как отдельное приложение.
+// Меню Telegram остаётся только маленькой кнопкой в углу (убрать её совсем Telegram не даёт никому). На компьютере — обычное окно
+try {
+  if (/^(ios|android)$/.test(tg?.platform || '') && tg?.isVersionAtLeast?.('8.0')) { tg.requestFullscreen?.(); tg.disableVerticalSwipes?.(); }
+} catch {}
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const show = (el, text, ok) => { el.textContent = text; el.className = 'msg'; void el.offsetWidth; el.className = 'msg ' + (ok === 'warn' ? 'warn' : ok ? 'ok' : 'err'); };
