@@ -93,6 +93,18 @@
   .vpage .lead { color: var(--text-2); font-size: 16px; line-height: 1.5; margin: 0 4px; }
   .vfacts { margin: 24px 0 8px; text-align: left; }
   .vfacts .li { padding: 14px 16px; }
+  /* окно «Когда у вас день рождения?» — поверх всего, закрыть нельзя, пока дата не указана */
+  .bdgate { position: fixed; inset: 0; z-index: 40; background: var(--bg); overflow-y: auto; padding: 60px 20px calc(30px + env(safe-area-inset-bottom)); }
+  html.winter .bdgate { background: radial-gradient(900px 500px at 50% -120px, rgba(80,140,230,.34), transparent 70%) no-repeat, var(--bg); }
+  .bdgate .in { max-width: 420px; margin: 0 auto; text-align: center; }
+  .bdg-ico { font-size: 64px; line-height: 1; margin: 10px 0 18px; }
+  .bdgate h2 { font-size: 28px; font-weight: 700; letter-spacing: -.025em; margin: 0 0 10px; }
+  .bdgate .lead { color: var(--text-2); font-size: 16px; line-height: 1.5; margin: 0 4px 22px; }
+  .bd-row { display: flex; gap: 10px; }
+  .bd-row select { flex: 1; }
+  .bdg-why { margin-top: 22px; text-align: left; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+  .bdg-why summary { cursor: pointer; color: var(--sysblue); text-align: center; list-style: none; }
+  .bdg-why p { margin: 10px 4px 0; }
 
   /* ── сегменты (вкладки, категории) ── */
   .seg { position: relative; display: flex; background: var(--fill); border-radius: 12px; padding: 3px; margin-bottom: 18px; }
@@ -739,14 +751,28 @@
   <div class="in">
     <button class="back" id="vBack">Карта</button>
     <div class="vbig"><svg viewBox='0 0 100 100' aria-hidden='true'><polygon points='50.0,0.0 60.6,10.4 75.0,6.7 79.0,21.0 93.3,25.0 89.6,39.4 100.0,50.0 89.6,60.6 93.3,75.0 79.0,79.0 75.0,93.3 60.6,89.6 50.0,100.0 39.4,89.6 25.0,93.3 21.0,79.0 6.7,75.0 10.4,60.6 0.0,50.0 10.4,39.4 6.7,25.0 21.0,21.0 25.0,6.7 39.4,10.4' fill='#45a5f5'/><path d='M31 51l13 13 26-26' fill='none' stroke='#fff' stroke-width='8.5' stroke-linecap='square'/></svg></div>
-    <h2 id="vTitle">Галочка Seven Times</h2>
-    <p class="lead">Она есть только у наших гостей. Галочка значит: карта именная, номер телефона подтверждён — эта карта ваша и только ваша.</p>
+    <h2 id="vTitle">Верифицированный аккаунт</h2>
+    <p class="lead">Номер телефона подтверждён, карта именная. Этот аккаунт Seven Times принадлежит только вам.</p>
     <div class="card vfacts">
       <div class="li"><span class="grow"><b id="vName"></b><span class="sub">Гость Seven Times</span></span></div>
+      <div class="li" id="vBdayRow"><span class="grow"><b id="vBday"></b><span class="sub">День рождения</span></span></div>
       <div class="li" id="vSinceRow"><span class="grow"><b id="vSince"></b><span class="sub" id="vSinceSub"></span></span></div>
     </div>
     <p class="lead" style="margin-top:14px">Спасибо, что вы с нами ❤️</p>
     <button class="btn big" id="vOk" style="margin-top:22px">Понятно</button>
+  </div>
+</div>
+<div class="bdgate hidden" id="bdGate" role="dialog" aria-modal="true" aria-labelledby="bdgTitle">
+  <div class="in">
+    <div class="bdg-ico">🎂</div>
+    <h2 id="bdgTitle">Когда у вас день рождения?</h2>
+    <p class="lead">Укажите реальную дату — в ваш день рождения Seven Times дарит подарок: скидку и десерт-комплимент 🎁</p>
+    <div class="bd-row"><select id="bdDay" aria-label="День"><option value="">День</option></select><select id="bdMonth" aria-label="Месяц"><option value="">Месяц</option></select></div>
+    <button class="btn big" id="bdSave">Сохранить</button>
+    <div class="msg" id="bdMsg"></div>
+    <details class="bdg-why"><summary>Зачем это нужно?</summary>
+      <p>Чтобы поздравить вас и подарить скидку и десерт именно в ваш день. Дата нужна только для этого — мы никому её не передаём.</p>
+      <p>Указать можно один раз — изменить потом нельзя. Без даты рождения карта не откроется.</p></details>
   </div>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -768,7 +794,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v61';
+const APP_VERSION = 'v62';
 const API_URL = 'https://script.google.com/macros/s/AKfycbwQRB9f4dA7qAzv3TvEZAQ3Okj8JeAY-RZwwBgOHRaJPChIsxtmrmwrnWKnY-NYhvMwJA/exec';
 
 const tg = window.Telegram?.WebApp;
@@ -1020,15 +1046,27 @@ function withUs(since) { // «2 месяца 5 дней», «1 год 3 меся
   if (d && !y) parts.push(d + ' ' + plural(d, 'день', 'дня', 'дней'));
   return parts.length ? parts.join(' ') : null;
 }
+const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const bdayText = (b) => { const m = /^(\d{2})\.(\d{2})$/.exec(String(b || '')); return m ? +m[1] + ' ' + MON[+m[2] - 1] : ''; };
+// ══ День рождения — обязательно, первым окном, у всех: гости, кассиры, сотрудники, админы. Один раз, изменить нельзя ══
+// bday === '' — сервер говорит «даты нет»; undefined — старый сервер, окно не показываем
+function bdayGate() {
+  const need = !!(me?.card && me.card.bday === '');
+  $('bdGate').classList.toggle('hidden', !need);
+  document.body.style.overflow = need ? 'hidden' : '';
+  if (need) try { tg?.BackButton?.hide(); } catch {}
+  return need;
+}
 function paintHello() {
   const h = $('hello');
   if (!me?.card && !me?.cashier) return;
   // галочка — у каждого, кто подтвердил номер: гости, кассиры, сотрудники, админы
   const c = me.card || {}, k = me.cashier, ok = !!c.phoneVerified && !c.blocked, since = Number(c.since) || 0, w = since ? withUs(since) : null;
   const br = k ? ($('kBranch')?.textContent || k.branch || '') : ''; // точку кассира могла уточнить геолокация — не теряем
-  h.innerHTML = `<span class="vname">${esc((k ? k.name : c.name) || 'Гость')}</span>` + (ok ? `<button class="vbadge" id="vBadge" aria-label="Что значит галочка">${BADGE}</button>` : '')
+  h.innerHTML = `<span class="vname">${esc((k ? k.name : c.name) || 'Гость')}</span>` + (ok ? `<button class="vbadge" id="vBadge" aria-label="Верифицированный аккаунт">${BADGE}</button>` : '')
     + (k ? `<div class="muted" id="kBranch" style="font-size:15px;font-weight:400;letter-spacing:0">${esc(br)}</div>` : '')
-    + (ok && since && !k ? `<div class="since">Фанат Seven Times · ${w ? 'с нами ' + w : 'с нами с сегодняшнего дня'}</div>` : '');
+    + (ok && since && !k ? `<div class="since">Фанат Seven Times · ${w ? 'с нами ' + w : 'с нами с сегодняшнего дня'}</div>` : '')
+    + (bdayText(c.bday) ? `<div class="since">🎂 ${bdayText(c.bday)}</div>` : '');
 }
 // День рождения: каждый раз, когда гость открывает карту в свой день, — поздравление от команды (сервер ставит bdayNow)
 let bdShown = false;
@@ -1051,6 +1089,7 @@ function openBadge() {
   const c = me?.card || {}, since = Number(c.since) || 0, w = since ? withUs(since) : null;
   $('vName').textContent = (me?.cashier ? me.cashier.name : c.name) || 'Гость';
   $('vSinceRow').classList.toggle('hidden', !since);
+  const bd = bdayText(c.bday); $('vBdayRow').classList.toggle('hidden', !bd); if (bd) $('vBday').textContent = '🎂 ' + bd;
   if (since) { $('vSince').textContent = w ? 'С нами ' + w : 'С нами с сегодняшнего дня';
     $('vSinceSub').textContent = 'с ' + uralDate(since).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
   $('vPage').classList.remove('hidden'); document.body.style.overflow = 'hidden'; tick();
@@ -1062,6 +1101,17 @@ function closeBadge() {
   if (!curPage) try { tg?.BackButton?.hide(); } catch {}
   return true;
 }
+for (let i = 1; i <= 31; i++) $('bdDay').insertAdjacentHTML('beforeend', `<option value="${i}">${i}</option>`);
+MON.forEach((m, i) => $('bdMonth').insertAdjacentHTML('beforeend', `<option value="${i + 1}">${m}</option>`));
+$('bdSave').onclick = async () => {
+  const d = +$('bdDay').value, m = +$('bdMonth').value;
+  if (!d || !m) return show($('bdMsg'), 'Выберите день и месяц');
+  if (!(await ask(`Ваш день рождения — ${d} ${MON[m - 1]}? Изменить потом нельзя.`))) return;
+  $('bdSave').disabled = true;
+  try { const r = await api('setBirthday', { day: d, month: m }); me.card = Object.assign(me.card, r.card); saveMe(me); renderMe(); haptic('success'); if (me.card.phoneVerified && !me.card.blocked) startCode(); }
+  catch (e) { show($('bdMsg'), e.message); }
+  $('bdSave').disabled = false;
+};
 $('hello').addEventListener('click', (e) => { if (e.target.closest('#vBadge')) openBadge(); });
 $('vBack').onclick = closeBadge; $('vOk').onclick = closeBadge;
 paintDay(); setInterval(paintDay, 60e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) paintDay(); });
@@ -1885,7 +1935,7 @@ function saveMe(m) {
   const c = m.card;
   const slim = { cashier: m.cashier ? { name: m.cashier.name, branch: m.cashier.branch } : null, admin: !!m.admin, wallet: !!m.wallet, walletApple: !!m.walletApple, adminNeedsPhone: !!m.adminNeedsPhone,
     card: { name: c.name, id: c.id, number: c.number || '', phoneVerified: !!c.phoneVerified, blocked: !!c.blocked, invited: !!c.invited, wallet: c.wallet || null, coupons: Array.isArray(c.coupons) ? c.coupons : [],
-      history: Array.isArray(c.history) ? c.history : [], since: Number(c.since) || 0 } };
+      history: Array.isArray(c.history) ? c.history : [], since: Number(c.since) || 0, bday: c.bday } };
   try { localStorage.setItem(CACHE, JSON.stringify(slim)); } catch {}
 }
 function readMe() {
@@ -1902,6 +1952,7 @@ let painted = false;
 function renderMe() {
   $('loader').classList.add('hidden'); $('failBox').classList.add('hidden');
   paintHello();
+  bdayGate();
   birthdayHello();
   if (me.adminNeedsPhone) $('phoneText').textContent = 'Подтвердите номер — откроются карта, QR и рабочие вкладки (касса, админка). Без номера они не работают.';
   renderCard(me.card);
@@ -1920,7 +1971,7 @@ async function load(pre) {
     me = pre || await api('me');
     loadTry = 0; saveMe(me);
     renderMe();
-    if (me.card.phoneVerified) startCode(); else stopCode(); // QR только после подтверждения номера
+    if (me.card.phoneVerified && me.card.bday !== '') startCode(); else stopCode(); // QR — только после номера и дня рождения
     const inv = me.invite;
     if (inv?.needPhone) show($('inviteMsg'), 'Подтвердите номер телефона ниже — приглашение сработает сразу после этого.', 'warn');
     else if (inv && !inviteDone) {
@@ -1949,7 +2000,7 @@ else {
   const cached = readMe();
   if (cached) {
     me = cached; renderMe();
-    if (me.card.phoneVerified && !me.card.blocked) startCode(); // код просим сразу, параллельно с профилем: QR на экране на целый запрос раньше
+    if (me.card.phoneVerified && !me.card.blocked && me.card.bday !== '') startCode(); // код просим сразу, параллельно с профилем: QR на экране на целый запрос раньше
   }
   load(); // сообщения бота забирает триггер раз в минуту — лишний запуск скрипта на каждое открытие карты не нужен
   freshCheck();
