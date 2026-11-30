@@ -2,6 +2,9 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<!-- Безопасность: карта загружает скрипты только свои и Telegram, ходит только на свой сервер (Apps Script). Чужой скрипт не выполнится -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Seven Times</title>
 <!-- соединение с Apps Script открываем заранее: первый запрос карты не ждёт DNS и TLS -->
@@ -795,7 +798,7 @@
 <script>
 // URL своего Apps Script (…/exec)
 // Версия карты — показывается в админке рядом с версией сервера
-const APP_VERSION = 'v66';
+const APP_VERSION = 'v67';
 const API_URL = 'https://script.google.com/macros/s/AKfycbwaX2SUuaHw84W3lkS23SZ1LmnmUQd2QfmLdx18cG27Zhku22kEmLHLiqMGKpdVpurS3Q/exec';
 
 const tg = window.Telegram?.WebApp;
